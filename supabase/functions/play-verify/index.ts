@@ -2,6 +2,7 @@
 // App se {productId, purchaseToken} aata hai. Ye function Google se purchase check karta hai,
 // aur sahi ho to user ko Milan Plus (entitlements.plus_until) deta hai.
 // Secret chahiye: GOOGLE_SERVICE_ACCOUNT_JSON (Play Console se linked service account ki JSON key)
+// Login check function ke andar hota hai (auth.getUser), isliye verify_jwt off hai.
 import { createClient } from "jsr:@supabase/supabase-js@2";
 
 const PKG = Deno.env.get("PLAY_PACKAGE_NAME") ?? "com.namanchouhan.milan";
