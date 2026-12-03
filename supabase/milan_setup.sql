@@ -384,6 +384,20 @@ create policy "milan upload own photos" on storage.objects for insert to authent
 create policy "milan delete own photos" on storage.objects for delete to authenticated
   using (bucket_id = 'photos' and (storage.foldername(name))[1] = (select auth.uid())::text);
 
+-- Table permissions (naye Supabase projects mein ye apne aap nahi milti)
+grant usage on schema public to authenticated;
+revoke truncate, trigger, references on public.profiles, public.entitlements, public.swipes, public.matches, public.blocks,
+  public.reports, public.conversations, public.chat_starts, public.messages from anon, authenticated;
+grant select, insert, update on public.profiles      to authenticated;
+grant select                 on public.entitlements  to authenticated;
+grant select                 on public.swipes        to authenticated;
+grant select                 on public.matches       to authenticated;
+grant select, insert, delete on public.blocks        to authenticated;
+grant insert                 on public.reports       to authenticated;
+grant select                 on public.conversations to authenticated;
+grant select                 on public.chat_starts   to authenticated;
+grant select, insert         on public.messages      to authenticated;
+
 -- Trigger functions ko API se band rakho
 revoke execute on function public.after_message() from public, anon, authenticated;
 revoke execute on function public.check_profile() from public, anon, authenticated;
