@@ -188,23 +188,29 @@ create trigger messages_after after insert on public.messages
 --  APP FUNCTIONS (RPC)
 -- =====================================================================
 
--- Discover: naye profiles (khud, swipe kiye hue, aur block wale nahi)
-create or replace function public.discover(p_show text default null, p_min int default 18, p_max int default 99, p_limit int default 20)
+-- Discover: naye profiles pehle. Skip (pass) kiye hue profiles app dobara kholne par wapas aate hain
+-- (p_since = app khulne ka time; usse pehle ke pass dobara dikhenge). Like kiye hue wapas nahi aate.
+drop function if exists public.discover(text, int, int, int);
+create or replace function public.discover(p_show text default null, p_min int default 18, p_max int default 99,
+                                           p_limit int default 20, p_since timestamptz default null)
 returns table (id uuid, name text, age int, job text, bio text, tags text[], photos text[], common int)
 language sql stable security definer set search_path = '' as $$
   with me as (select * from public.profiles where id = auth.uid())
   select p.id, p.name, extract(year from age(current_date, p.dob))::int, p.job, p.bio, p.tags, p.photos,
          (select count(*) from unnest(p.tags) t where t = any (me.tags))::int as common
-    from public.profiles p, me
+    from public.profiles p
+    cross join me
+    left join public.swipes s on s.swiper = me.id and s.target = p.id
    where p.id <> me.id
-     and not exists (select 1 from public.swipes s where s.swiper = me.id and s.target = p.id)
+     and (s.target is null
+          or (s.action = 'pass' and p_since is not null and s.created_at < p_since))
      and not public.is_blocked(me.id, p.id)
      and case coalesce(p_show, me.interested)
            when 'women' then p.gender = 'woman'
            when 'men'   then p.gender = 'man'
            else true end
      and extract(year from age(current_date, p.dob)) between greatest(p_min, 18) and least(p_max, 99)
-   order by common desc, random()
+   order by (s.target is not null), common desc, random()
    limit least(greatest(p_limit, 1), 50);
 $$;
 
@@ -358,11 +364,11 @@ language sql security definer set search_path = '' as $$
 $$;
 
 -- Functions sirf logged-in users chala sakte hain
-revoke execute on function public.is_blocked(uuid, uuid), public.discover(text, int, int, int), public.swipe(uuid, text),
+revoke execute on function public.is_blocked(uuid, uuid), public.discover(text, int, int, int, timestamptz), public.swipe(uuid, text),
   public.undo_swipe(uuid), public.get_card(uuid), public.my_matches(), public.chat_status(), public.start_chat(uuid),
   public.my_chats(), public.mark_read(uuid), public.unmatch(uuid), public.my_stats(), public.my_blocked(), public.delete_account()
   from public, anon;
-grant execute on function public.is_blocked(uuid, uuid), public.discover(text, int, int, int), public.swipe(uuid, text),
+grant execute on function public.is_blocked(uuid, uuid), public.discover(text, int, int, int, timestamptz), public.swipe(uuid, text),
   public.undo_swipe(uuid), public.get_card(uuid), public.my_matches(), public.chat_status(), public.start_chat(uuid),
   public.my_chats(), public.mark_read(uuid), public.unmatch(uuid), public.my_stats(), public.my_blocked(), public.delete_account()
   to authenticated;

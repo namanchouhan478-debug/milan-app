@@ -413,6 +413,7 @@ nav.bn button.on .ic{stroke-width:2.4}
 const SB_URL=(window.MILAN_SB_URL||'https://mnbgriesmwqtzsiuugcq.supabase.co').replace(/\/$/,'');
 const SB_KEY=window.MILAN_SB_KEY||'sb_publishable_iHJUcEx24CDHIHdh0nh8CA_fTwsx2-f';
 const SESS_KEY='milan_session_v1',PREF_KEY='milan_prefs_v1';
+const APP_START=new Date().toISOString();
 const PLUS_PRICE=39,CALL_COST=1000,CALL_MIN=10,FREE_CHATS=2,PACKS=[[50,500],[100,1000],[200,2000],[500,5000]];
 
 /* ---------------- icons ---------------- */
@@ -799,7 +800,7 @@ async function loadDeck(){
  S.deckLoading=true;
  try{
   const f=filters();
-  const rows=await rpc('discover',{p_show:f.show,p_min:f.min,p_max:f.max,p_limit:20})||[];
+  const rows=await rpc('discover',{p_show:f.show,p_min:f.min,p_max:f.max,p_limit:20,p_since:APP_START})||[];
   const have=new Set(S.deck.map(c=>c.id));
   const fresh=rows.filter(r=>!have.has(r.id));
   S.deck.push(...fresh);
@@ -820,8 +821,9 @@ async function renderDiscover(v){
  const d=S.deck;
  if(!d.length){
   v.innerHTML=emptyState(I.spark,'No new profiles right now','Check back soon, or change your filters to see more people.',
-   `<div class="row" style="width:100%;max-width:300px;margin-top:12px"><button class="btn ghost sm" data-go="f">Filters</button><button class="btn sm" data-go="r">Refresh</button></div>`);
+   `<div class="row" style="width:100%;max-width:340px;margin-top:12px">${S.hist.length?`<button class="btn ghost sm" data-d="undo">${I.undo} Undo</button>`:''}<button class="btn ghost sm" data-go="f">Filters</button><button class="btn sm" data-go="r">Refresh</button></div>`);
   v.querySelector('[data-go=f]').onclick=openFilters;v.querySelector('[data-go=r]').onclick=()=>{S.deckDone=false;renderDiscover()};
+  const ub=v.querySelector('[data-d=undo]');if(ub)ub.onclick=undo;
   return;
  }
  v.innerHTML=`<div class="disc"><div class="deck" id="deck"></div>
