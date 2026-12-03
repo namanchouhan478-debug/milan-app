@@ -114,7 +114,8 @@ create policy "own reports insert" on public.reports for insert to authenticated
 
 create or replace function public.is_blocked(a uuid, b uuid) returns boolean
 language sql stable security definer set search_path = '' as $$
-  select exists (select 1 from public.blocks
+  select auth.uid() in (a, b)
+     and exists (select 1 from public.blocks
                  where (blocker = a and blocked = b) or (blocker = b and blocked = a));
 $$;
 
@@ -382,3 +383,9 @@ create policy "milan upload own photos" on storage.objects for insert to authent
   with check (bucket_id = 'photos' and (storage.foldername(name))[1] = (select auth.uid())::text);
 create policy "milan delete own photos" on storage.objects for delete to authenticated
   using (bucket_id = 'photos' and (storage.foldername(name))[1] = (select auth.uid())::text);
+
+-- Trigger functions ko API se band rakho
+revoke execute on function public.after_message() from public, anon, authenticated;
+revoke execute on function public.check_profile() from public, anon, authenticated;
+
+notify pgrst, 'reload schema';
