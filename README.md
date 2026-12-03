@@ -39,6 +39,10 @@ App aapke Supabase project se juda hai: `https://mnbgriesmwqtzsiuugcq.supabase.c
 
 Reports dekhne ke liye: **Table Editor → reports**. Kisi user ko Plus dena ho to **entitlements** table mein `plus_until` date daal do.
 
+## Google login + Play Billing
+
+Poore steps: `SETUP_GOOGLE_AND_PLAY.md`
+
 ## Abhi kya chalta hai
 
 - Email + password login, profile, 3 photos, swipe (like/pass/undo), match, chat (har 3 second mein naye message), block, report, unmatch, account delete.

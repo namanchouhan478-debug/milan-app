@@ -391,6 +391,53 @@ nav.bn button.on .ic{stroke-width:2.4}
 <div id="app"></div>
 
 <style>
+/* polish v2: auth, photos, motion */
+.welcome .btn{min-height:56px;font-size:16.5px}
+.gbtn{background:#fff!important;color:#1f1f1f!important;box-shadow:0 12px 26px rgba(110,10,45,.22)!important}
+.glogo{width:22px;height:22px}
+.ebtn{background:rgba(255,255,255,.16)!important;color:#fff!important;border:1.5px solid rgba(255,255,255,.55)!important;box-shadow:none!important;margin-top:10px}
+.ebtn .ic{width:20px;height:20px}
+.authart{width:64px;height:64px;border-radius:20px;background:var(--grad);color:#fff;display:grid;place-items:center;margin:6px 0 16px;box-shadow:0 10px 22px rgba(255,61,113,.3)}
+.authart .ic{width:30px;height:30px}
+.pwrap{position:relative}
+.pwrap .inp{padding-right:52px}
+.eye{position:absolute;right:6px;top:50%;transform:translateY(-50%);width:42px;height:42px;display:grid;place-items:center;color:var(--mut)}
+.top .word{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+.card.enter{animation:cardin .35s cubic-bezier(.2,.9,.3,1.2)}
+@keyframes cardin{from{transform:scale(.94);opacity:.6}}
+.pbars{position:absolute;top:8px;left:12px;right:12px;display:flex;gap:4px;z-index:3}
+.pbars i{flex:1;height:3.5px;border-radius:2px;background:rgba(255,255,255,.4)}
+.pbars i.on{background:#fff}
+.card .ctop{top:20px}
+.skel{background:#efe3e9}
+.shim{position:absolute;inset:0;background:linear-gradient(100deg,transparent 30%,rgba(255,255,255,.55) 50%,transparent 70%);background-size:200% 100%;animation:shim 1.2s linear infinite}
+@keyframes shim{from{background-position:150% 0}to{background-position:-50% 0}}
+.skl{position:absolute;left:20px;right:20px;bottom:24px;display:flex;flex-direction:column;gap:10px}
+.skl i{display:block;height:14px;border-radius:8px;background:#e2d2da}
+.skl i:first-child{height:26px;width:55%}.skl i:nth-child(2){width:40%}.skl i:nth-child(3){width:70%}
+.act.like{animation:glow 2.6s ease-in-out infinite}
+@keyframes glow{50%{box-shadow:0 12px 34px rgba(255,61,113,.6)}}
+.act.nope:active{background:#fff0f3}
+nav.bn button.on .ic{transform:translateY(-1px)}
+nav.bn button{transition:color .2s,transform .15s}
+nav.bn button:active{transform:scale(.92)}
+.gal{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:0;border-radius:24px;margin-bottom:8px;scrollbar-width:none}
+.gal::-webkit-scrollbar{display:none}
+.gal .dpic{flex:0 0 100%;scroll-snap-align:center;margin:0;border-radius:0}
+.gdots{display:flex;justify-content:center;gap:6px;margin:0 0 12px}
+.gdots i{width:7px;height:7px;border-radius:50%;background:#e8d6de;transition:all .2s}
+.gdots i.on{background:var(--p1);width:18px;border-radius:4px}
+.confetti{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:1}
+.match .pair,.match h1,.match small,.match p{position:relative;z-index:2}
+.match h1{animation:popin .5s cubic-bezier(.2,.9,.3,1.4)}
+@keyframes popin{from{transform:scale(.6);opacity:0}}
+.fine{font-size:12.5px;color:var(--mut);text-align:center;margin:10px 0 0;line-height:1.45}
+.demo-note.okn{background:#e6f7ee;color:#0d7a48}
+.demo-note.okn .ic{color:#0d7a48}
+.mcard{transition:transform .15s}.mcard:active{transform:scale(.97)}
+.li{transition:background .15s}.li:active{background:#fff5f8}
+</style>
+<style>
 /* real-app extras */
 .spin{width:34px;height:34px;border-radius:50%;border:3.5px solid #f6d3dc;border-top-color:var(--p1);animation:rot .8s linear infinite;display:inline-block}
 .spin.sm{width:18px;height:18px;border-width:2.5px;vertical-align:-3px;margin-right:6px;border-color:rgba(255,255,255,.45);border-top-color:#fff}
@@ -523,7 +570,7 @@ const storage={
 function friendly(e){
  const m=(e&&e.message)||'';
  if(m==='NETWORK')return 'No internet connection. Please try again.';
- if(/invalid login credentials/i.test(m))return 'Wrong email or password';
+ if(/invalid login credentials/i.test(m))return 'Wrong password for this email. Try again or tap Forgot password.';
  if(/already registered|already exists/i.test(m))return 'This email is already registered. Please log in.';
  if(/email not confirmed/i.test(m))return 'Please confirm your email first (check your inbox).';
  if(/password.*(6|characters|short|weak)/i.test(m))return 'Password must be at least 6 characters';
@@ -536,6 +583,17 @@ function friendly(e){
  if(/relation .* does not exist|Could not find the function|schema cache/i.test(m))return 'Server is not set up yet (run the setup SQL in Supabase)';
  return 'Something went wrong. Please try again.';
 }
+
+/* ---------------- native bridge (Android) + remote config ---------------- */
+const NB=window.MilanNative||null;
+const NATIVE={google:!!(NB&&NB.has&&NB.has('google')),billing:!!(NB&&NB.has&&NB.has('billing'))};
+window.milanNative={w:{},_cb(n,s){const f=this.w[n];if(!f)return;delete this.w[n];let d;try{d=JSON.parse(s)}catch(e){d={error:'bad_response'}}f(d)},
+ onGoogle(s){this._cb('google',s)},onProducts(s){this._cb('products',s)},onPurchase(s){this._cb('purchase',s)},onRestore(s){this._cb('restore',s)}};
+function native(ev,fire,ms=120000){return new Promise(res=>{const t=setTimeout(()=>{delete window.milanNative.w[ev];res({error:'timeout'})},ms);window.milanNative.w[ev]=d=>{clearTimeout(t);res(d)};try{fire()}catch(e){clearTimeout(t);delete window.milanNative.w[ev];res({error:'failed'})}})}
+let CFG={};
+async function loadConfig(){try{const rows=await raw('/rest/v1/app_config?select=key,value',{authed:false});(rows||[]).forEach(r=>CFG[r.key]=r.value)}catch(e){}}
+function nonceHex(){const a=new Uint8Array(24);crypto.getRandomValues(a);return [...a].map(x=>x.toString(16).padStart(2,'0')).join('')}
+const G_LOGO='<svg class="glogo" viewBox="0 0 48 48"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>';
 
 /* ---------------- app state ---------------- */
 const S={me:null,deck:[],deckDone:false,deckLoading:false,hist:[],status:{plus_active:false,free_left:FREE_CHATS,coins:0},chats:[],newMatches:[],matches:[],unread:0,stats:null};
@@ -564,6 +622,17 @@ function filters(){const f=prefs.filters||{};return {show:f.show||(S.me&&S.me.in
 function tagLbl(t){return `${IE[t]||''} ${esc(t)}`}
 function busy(btn,on,label){if(!btn)return;if(on){btn.dataset.lbl=btn.innerHTML;btn.disabled=true;btn.innerHTML=`<span class="spin sm"></span>${label||''}`}else{btn.disabled=false;if(btn.dataset.lbl)btn.innerHTML=btn.dataset.lbl}}
 function loading(text){return `<div class="empty"><span class="spin"></span><p>${esc(text)}</p></div>`}
+function buzz(p){try{navigator.vibrate&&navigator.vibrate(p)}catch(e){}}
+function confetti(host){
+ if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+ const c=document.createElement('canvas');c.className='confetti';host.appendChild(c);
+ const W=c.width=host.clientWidth*devicePixelRatio,H=c.height=host.clientHeight*devicePixelRatio,x=c.getContext('2d');
+ const cols=['#fff','#ffd166','#ff8fab','#ffffff','#fcbf49','#ffe5ec'];
+ const ps=Array.from({length:110},()=>({x:W/2,y:H*.42,vx:(Math.random()-.5)*16*devicePixelRatio,vy:(-Math.random()*16-4)*devicePixelRatio,s:(4+Math.random()*6)*devicePixelRatio,r:Math.random()*6,vr:(Math.random()-.5)*.4,c:cols[Math.floor(Math.random()*cols.length)]}));
+ let f=0;(function tick(){if(!c.isConnected)return;x.clearRect(0,0,W,H);
+  for(const q of ps){q.vy+=.45*devicePixelRatio;q.vx*=.99;q.x+=q.vx;q.y+=q.vy;q.r+=q.vr;x.save();x.translate(q.x,q.y);x.rotate(q.r);x.fillStyle=q.c;x.fillRect(-q.s/2,-q.s/4,q.s,q.s/2);x.restore()}
+  if(++f<150)requestAnimationFrame(tick);else c.remove()})();
+}
 function emptyState(icon,title,text,btns=''){return `<div class="empty"><div class="eart">${icon}</div><h3>${title}</h3><p>${text}</p>${btns}</div>`}
 function errorState(e,retry){const el=h(emptyState(I.refresh,'Could not load',esc(friendly(e)),'<button class="btn sm" style="margin-top:12px">Try again</button>'));el.querySelector('button').onclick=retry;return el}
 
@@ -587,7 +656,7 @@ window.appBack=function(){
  if(tab!=='discover'){setTab('discover');return true}
  return false;
 };
-function onSignedOut(){stopTimers();closeAll();S.me=null;showAuth('login');toast('Please log in again')}
+function onSignedOut(){stopTimers();closeAll();S.me=null;showWelcome();toast('Please log in again')}
 function stopTimers(){clearInterval(chatTimer);clearInterval(bgTimer);chatTimer=bgTimer=null}
 
 /* ---------------- welcome + auth ---------------- */
@@ -598,42 +667,57 @@ function showWelcome(){
   <div class="wlogo"><div class="mark">${I.heart}</div>milan</div>
   <div class="wart"><div class="wstack"><div class="wcard">${pic(demo[0],'',1)}</div><div class="wcard">${pic(demo[1],'',1)}</div><div class="wcard">${pic(demo[2],'',1)}</div><div class="wheart">${I.heart}</div></div></div>
   <h1>Where hearts meet.</h1>
-  <p class="tl">Browse profiles, like the ones you love, then chat when it's a match.</p>
-  <button class="btn" id="go">Create account</button>
-  <button class="wlink" id="login">I already have an account</button>
-  <p class="wfoot">18+ only</p></div>`;
- $('#go').onclick=()=>showAuth('signup');
- $('#login').onclick=()=>showAuth('login');
+  <p class="tl">Real people. Real conversations. Find your match today.</p>
+  <button class="btn gbtn" id="gg">${G_LOGO}Continue with Google</button>
+  <button class="btn ebtn" id="ee">${I.mail}Continue with email</button>
+  <p class="wfoot">By continuing you confirm you are 18 or older.</p></div>`;
+ $('#gg').onclick=()=>googleLogin($('#gg'));
+ $('#ee').onclick=showEmail;
 }
-function showAuth(mode){
- const su=mode==='signup';
+async function googleLogin(btn){
+ if(!NATIVE.google)return toast('Google login works in the Milan Android app. Use email here.');
+ if(!CFG.google_web_client_id)await loadConfig();
+ if(!CFG.google_web_client_id)return toast('Google login is being set up. Please use email for now.');
+ const nonce=nonceHex();
+ busy(btn,true,'Opening Google…');
+ const r=await native('google',()=>NB.googleSignIn(CFG.google_web_client_id,nonce));
+ if(r.error){busy(btn,false);if(r.error!=='cancelled')toast(r.error==='no_account'?'No Google account found on this phone':'Google login failed. Please try again.');return}
+ try{
+  const d=await raw('/auth/v1/token?grant_type=id_token',{method:'POST',body:{provider:'google',id_token:r.idToken,nonce},authed:false});
+  setSess(d);S.googleName=r.name||'';await afterLogin();
+ }catch(e){busy(btn,false);toast(/provider.*(not enabled|disabled)|unsupported provider/i.test(e.message)?'Google login is not enabled yet. Please use email.':friendly(e))}
+}
+function showEmail(){
  app.innerHTML=`<div class="ob authv">
   <div class="obh"><button class="ib" id="ab" aria-label="Back">${I.back}</button></div>
-  <div class="obb"><h1>${su?'Create your account':'Welcome back'}</h1><p class="lead">${su?'Use your email and a password. You\'ll set up your profile next.':'Log in with your email and password.'}</p>
+  <div class="obb"><div class="authart">${I.mail}</div><h1>Continue with email</h1><p class="lead">New here? We'll create your account automatically.</p>
    <form id="af" novalidate>
-    <div class="fld"><label class="lbl" for="a_em">Email</label><input class="inp" id="a_em" type="email" autocomplete="email" inputmode="email" placeholder="you@example.com" required></div>
-    <div class="fld"><label class="lbl" for="a_pw">Password</label><input class="inp" id="a_pw" type="password" autocomplete="${su?'new-password':'current-password'}" placeholder="${su?'At least 6 characters':'Your password'}" minlength="6" required></div>
+    <div class="fld"><label class="lbl" for="a_em">Email</label><input class="inp" id="a_em" type="email" autocomplete="email" inputmode="email" placeholder="you@example.com"></div>
+    <div class="fld"><label class="lbl" for="a_pw">Password</label><div class="pwrap"><input class="inp" id="a_pw" type="password" autocomplete="current-password" placeholder="At least 6 characters"><button type="button" class="eye" id="peye" aria-label="Show password">${I.eye}</button></div></div>
     <div class="err" id="aerr" style="margin-top:14px"></div>
-    <button class="btn" id="asub">${su?'Create account':'Log in'}</button>
+    <button class="btn" id="asub">Continue</button>
    </form>
-   <button class="wlink dark" id="asw">${su?'Already have an account? <b>Log in</b>':'New here? <b>Create an account</b>'}</button>
-   ${su?'':'<button class="wlink dark" id="afg">Forgot password?</button>'}
+   <button class="wlink dark" id="afg">Forgot password?</button>
   </div></div>`;
  $('#ab').onclick=showWelcome;
- $('#asw').onclick=()=>showAuth(su?'login':'signup');
- const fg=$('#afg');if(fg)fg.onclick=async()=>{const em=$('#a_em').value.trim();if(!em)return $('#aerr').textContent='Enter your email above first';try{await auth.recover(em);toast('Password reset email sent')}catch(e){$('#aerr').textContent=friendly(e)}};
+ $('#peye').onclick=()=>{const i=$('#a_pw');i.type=i.type==='password'?'text':'password'};
+ $('#afg').onclick=async()=>{const em=$('#a_em').value.trim();if(!/^\S+@\S+\.\S+$/.test(em))return $('#aerr').textContent='Enter your email above first';try{await auth.recover(em);toast('Password reset email sent')}catch(e){$('#aerr').textContent=friendly(e)}};
  $('#af').addEventListener('submit',async e=>{
   e.preventDefault();
   const em=$('#a_em').value.trim(),pw=$('#a_pw').value,err=$('#aerr'),btn=$('#asub');
   err.textContent='';
   if(!/^\S+@\S+\.\S+$/.test(em))return err.textContent='Please enter a valid email';
   if(pw.length<6)return err.textContent='Password must be at least 6 characters';
-  busy(btn,true,su?'Creating…':'Logging in…');
+  busy(btn,true,'Please wait…');
   try{
-   if(su){
-    const ok=await auth.signUp(em,pw);
-    if(!ok){busy(btn,false);showAuth('login');$('#a_em').value=em;toast('Check your email to confirm your account, then log in');return}
-   }else await auth.signIn(em,pw);
+   try{await auth.signIn(em,pw)}
+   catch(ex){
+    if(!/invalid login credentials/i.test(ex.message))throw ex;
+    let created;
+    try{created=await auth.signUp(em,pw)}
+    catch(ex2){if(/already registered|already exists/i.test(ex2.message))throw new ApiError('Invalid login credentials',400);throw ex2}
+    if(!created){busy(btn,false);err.textContent='Account created! Check your email to confirm it, then tap Continue again.';return}
+   }
    await afterLogin();
   }catch(ex){busy(btn,false);err.textContent=friendly(ex)}
  });
@@ -643,9 +727,9 @@ async function afterLogin(){
  try{
   const rows=await db.get('profiles',`id=eq.${uid()}&select=*`);
   if(rows&&rows.length){S.me=normMe(rows[0]);showMain()}
-  else{S.me=null;freshF();obStep=1;showOnboard()}
+  else{S.me=null;freshF();const gn=(S.googleName||(sess.user&&sess.user.user_metadata&&(sess.user.user_metadata.full_name||sess.user.user_metadata.name))||'').trim().split(/\s+/)[0];if(gn&&!F.name)F.name=gn.slice(0,20);obStep=1;showOnboard()}
  }catch(e){
-  if(e.message==='SESSION_EXPIRED'){showAuth('login');return}
+  if(e.message==='SESSION_EXPIRED'){showWelcome();return}
   app.innerHTML='';const el=errorState(e,afterLogin);app.appendChild(el);
  }
 }
@@ -782,6 +866,7 @@ function showMain(){
  $('[data-go=filters]').onclick=openFilters;$('[data-go=wallet]').onclick=openWallet;
  setTab(tab);
  refreshStatus();pollChats();
+ if(NATIVE.billing&&!S.restored){S.restored=true;restorePurchases(false)}
  clearInterval(bgTimer);bgTimer=setInterval(()=>{if(!document.hidden)pollChats()},20000);
 }
 function setTab(t){tab=t;app.querySelectorAll('nav.bn button').forEach(b=>b.classList.toggle('on',b.dataset.tab===t));renderTab()}
@@ -812,7 +897,7 @@ async function loadDeck(){
 async function renderDiscover(v){
  v=v||$('#view');if(!v||tab!=='discover')return;
  if(!S.deck.length&&!S.deckDone){
-  v.innerHTML=loading('Finding people for you…');
+  v.innerHTML=`<div class="disc"><div class="deck"><div class="card skel"><div class="shim"></div><div class="skl"><i></i><i></i><i></i></div></div></div><div class="actions" style="opacity:.35"><span class="act sm"></span><span class="act"></span><span class="act like"></span><span class="act sm"></span></div></div>`;
   await loadDeck();
   if(tab!=='discover'||!$('#view'))return;
   v=$('#view');
@@ -836,7 +921,8 @@ async function renderDiscover(v){
  const box=$('#deck',v);
  d.slice(0,3).reverse().forEach((p,i,arr)=>{
   const depth=arr.length-1-i;
-  const el=h(`<div class="card" data-id="${esc(p.id)}">${pic(p,'cpic',1)}
+  const ph=(p.photos||[]).filter(safeUrl);
+  const el=h(`<div class="card${depth?'':' enter'}" data-id="${esc(p.id)}">${pic(p,'cpic',1)}${ph.length>1?`<div class="pbars">${ph.map((_,k)=>`<i class="${k?'':'on'}"></i>`).join('')}</div>`:''}
    <div class="ctop"><span></span>${p.common?`<span class="chipc">${I.heart}${p.common} common</span>`:''}</div>
    <div class="st st-like">LIKE</div><div class="st st-nope">NOPE</div>
    <button class="cchb" aria-label="Chat">${I.chat}</button><button class="cvid" aria-label="Video call">${I.video}</button>
@@ -856,9 +942,15 @@ function bindSwipe(card,p){
  const like=card.querySelector('.st-like'),nope=card.querySelector('.st-nope');
  card.addEventListener('pointerdown',e=>{if(e.target.closest('.cvid,.cchb'))return;down=true;sx=e.clientX;sy=e.clientY;dx=dy=0;try{card.setPointerCapture(e.pointerId)}catch(_){};card.style.transition='none'});
  card.addEventListener('pointermove',e=>{if(!down)return;dx=e.clientX-sx;dy=e.clientY-sy;card.style.transform=`translate(${dx}px,${dy}px) rotate(${dx/18}deg)`;like.style.opacity=Math.min(1,Math.max(0,dx/90));nope.style.opacity=Math.min(1,Math.max(0,-dx/90))});
- const end=()=>{if(!down)return;down=false;card.style.transition='transform .3s ease';
+ let idx=0;const ph=(p.photos||[]).filter(safeUrl);
+ const show=i=>{idx=(i+ph.length)%ph.length;card.querySelector('.cpic').style.backgroundImage=`url('${safeUrl(ph[idx])}')`;card.querySelectorAll('.pbars i').forEach((b,k)=>b.classList.toggle('on',k===idx))};
+ const end=e=>{if(!down)return;down=false;card.style.transition='transform .3s ease';
   if(dx>100)decide(p,'like',card);else if(dx<-100)decide(p,'pass',card);
-  else{card.style.transform='';like.style.opacity=nope.style.opacity=0;if(Math.abs(dx)<6&&Math.abs(dy)<6)openDetail(p,true)}};
+  else{card.style.transform='';like.style.opacity=nope.style.opacity=0;
+   if(Math.abs(dx)<6&&Math.abs(dy)<6){
+    const r=card.getBoundingClientRect(),x=(e.clientX-r.left)/r.width,y=(e.clientY-r.top)/r.height;
+    if(ph.length>1&&y<0.7&&x<0.35)show(idx-1);else if(ph.length>1&&y<0.7&&x>0.65)show(idx+1);else openDetail(p,true);
+   }}};
  card.addEventListener('pointerup',end);card.addEventListener('pointercancel',end);
 }
 function frontCard(){const el=$('.card.front');return el?S.deck.find(c=>c.id===el.dataset.id):null}
@@ -870,6 +962,7 @@ function decide(p,a,el){
  el.querySelector(a==='like'?'.st-like':'.st-nope').style.opacity=1;
  el.style.transition='transform .35s ease';
  el.style.transform=`translate(${dir*(window.innerWidth+200)}px,-40px) rotate(${dir*25}deg)`;
+ buzz(a==='like'?18:8);
  S.deck=S.deck.filter(c=>c.id!==p.id);
  const req=rpc('swipe',{p_target:p.id,p_action:a});
  setTimeout(()=>renderDiscover(),280);
@@ -890,7 +983,7 @@ function makeMatch(p){
  const el=h(`<div class="match">${fl}<small>CONGRATULATIONS!</small><h1>It's a match!</h1><p>You and ${esc(p.name)} liked each other</p>
  <div class="pair">${pic(S.me)}<span class="hb">${I.heart}</span>${pic(p)}</div>
  <button class="btn" id="m1">${I.chat} Send a message</button><button class="btn ghost" id="m2">Keep swiping</button></div>`);
- pushOv(el);
+ pushOv(el);buzz([30,60,30]);confetti(el);
  el.querySelector('#m1').onclick=()=>{closeTop();chatGate({...p,is_match:true})};
  el.querySelector('#m2').onclick=()=>closeTop();
 }
@@ -899,15 +992,18 @@ function makeMatch(p){
 function openDetail(p,fromDeck){
  if(!p)return;
  const mine=p.id===uid();
- const el=sheet(`${pic(p,'dpic',1)}
+ const gp=(p.photos||[]).filter(safeUrl);
+ const gal=gp.length>1?`<div class="gal">${gp.map(u=>`<div class="pic dpic" style="background-image:url('${safeUrl(u)}')"></div>`).join('')}</div><div class="gdots">${gp.map((_,k)=>`<i class="${k?'':'on'}"></i>`).join('')}</div>`:pic(p,'dpic',1);
+ const el=sheet(`${gal}
   <div class="dname">${esc(p.name)}, ${p.age}</div>
   ${p.job?`<div class="dline">${I.brief}${esc(p.job)}</div>`:''}
-  ${!mine&&p.common?`<div class="dline" style="color:var(--p1);font-weight:700">${I.heartO}${p.common} interests in common</div>`:''}
+  ${!mine&&p.common?`<div class="dline" style="color:var(--p1);font-weight:700">${I.heartO}${p.common} interest${p.common>1?'s':''} in common</div>`:''}
   <div class="sec">About</div><p class="dbio">${esc(p.bio||'No bio yet.')}</p>
   <div class="sec">Interests</div><div class="chips">${(p.tags||[]).map(t=>`<span class="chip ${!mine&&S.me.tags.includes(t)?'cm':''}">${tagLbl(t)}</span>`).join('')||'<span class="dbio">—</span>'}</div>
   ${mine?'':`<div class="row" style="margin-top:22px"><button class="btn ghost" data-a="chat">${I.chat} Chat</button><button class="btn" data-a="call">${I.video} Video call</button></div>`}
   ${fromDeck?`<div class="row" style="margin-top:10px"><button class="btn ghost" data-a="pass">${I.x} Pass</button><button class="btn ghost" data-a="like" style="color:var(--p1)">${I.heart} Like</button></div>`:''}
   ${mine?'':`<div class="links"><button data-a="block">${I.ban}Block</button><button class="red" data-a="report">${I.flag}Report</button></div>`}`);
+ const gl=el.querySelector('.gal');if(gl)gl.addEventListener('scroll',()=>{const k=Math.round(gl.scrollLeft/gl.clientWidth);el.querySelectorAll('.gdots i').forEach((d,j)=>d.classList.toggle('on',j===k))},{passive:true});
  el.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a;
   if(a==='pass'||a==='like'){closeTop();btnDecide(a)}
   if(a==='call'){closeTop();videoSoon(p)}
@@ -953,7 +1049,7 @@ async function renderMatches(v){
  S.matches=ms;
  if(!ms.length){v.innerHTML=emptyState(I.heartO,'No matches yet','Like profiles in Discover. When the like is mutual, your match shows up here.','<button class="btn sm" style="margin-top:12px" data-go="d">Go to Discover</button>');v.querySelector('[data-go]').onclick=()=>setTab('discover');return}
  v.innerHTML=`<div class="sec-h"><h2>Matches</h2><span>${ms.length} match${ms.length>1?'es':''}</span></div>
- <div class="grid">${ms.map((p,i)=>`<button class="mcard" data-i="${i}">${pic(p,'',1)}${p.has_chat?'':'<span class="nw">NEW</span>'}<div class="nm"><b>${esc(p.name)}, ${p.age}</b><small>${p.common?`${p.common} common interests`:esc(p.job)}</small></div></button>`).join('')}</div>`;
+ <div class="grid">${ms.map((p,i)=>`<button class="mcard" data-i="${i}">${pic(p,'',1)}${p.has_chat?'':'<span class="nw">NEW</span>'}<div class="nm"><b>${esc(p.name)}, ${p.age}</b><small>${p.common?`${p.common} common interest${p.common>1?'s':''}`:esc(p.job)}</small></div></button>`).join('')}</div>`;
  v.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>chatGate({...ms[+b.dataset.i],is_match:true}));
 }
 async function renderChats(v){
@@ -1061,13 +1157,61 @@ function videoSoon(p){
   <div class="cost"><div><b>${I.coin}${CALL_COST}</b><small>coins for ${CALL_MIN} minutes</small></div><div><b>${I.clock}</b><small>Launching soon</small></div></div>
   <button class="btn" data-x>Got it</button></div>`).querySelector('[data-x]').onclick=()=>closeTop();
 }
-function openPlus(why){
- const on=S.status.plus_active;
- const el=sheet(`<div class="plushead"><small>MILAN PLUS</small><h3>${why?esc(why):'Unlock chat'}</h3><div class="pr">₹${PLUS_PRICE} <span>/ month</span></div></div>
-  <ul class="perks"><li>${I.check}First ${FREE_CHATS} chats free, unlimited with Plus</li><li>${I.check}Chat directly with any profile</li><li>${I.check}Unlimited messages with all your matches</li></ul>
-  <div class="demo-note">${I.clock}<span>${on?'Your Milan Plus is active.':'<b>Coming soon.</b> Milan Plus will be available to buy once Google Play payments are live. You can still reply to anyone who messages you.'}</span></div>
-  <button class="btn" data-x>Got it</button>`);
- el.querySelector('[data-x]').onclick=()=>closeTop();
+async function openPlus(why){
+ await refreshStatus();
+ const on=S.status.plus_active,pid=CFG.plus_product_id||'milan_plus_monthly';
+ let until='';if(on){try{const r=await db.get('entitlements',`user_id=eq.${uid()}&select=plus_until`);if(r&&r[0]&&r[0].plus_until)until=new Date(r[0].plus_until).toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'})}catch(e){}}
+ const el=sheet(`<div class="plushead"><small>MILAN PLUS</small><h3>${on?'You\'re a Plus member 🎉':why?esc(why):'Unlock unlimited chat'}</h3><div class="pr" id="pprice">${esc(CFG.plus_price_label||'₹39 / month').replace(/\/\s*month/,'<span>/ month</span>')}</div></div>
+  <ul class="perks"><li>${I.check}Chat with anyone, no limits</li><li>${I.check}Message any profile straight from Discover</li><li>${I.check}Unlimited messages with all your matches</li><li>${I.check}Plus badge on your profile</li></ul>
+  ${on?`<div class="demo-note okn">${I.check}<span>Active${until?` · renews or ends on <b>${until}</b>`:''}</span></div>
+   <button class="btn" data-x>Done</button><button class="wlink dark" id="pman">Manage or cancel on Google Play</button>`
+  :`<button class="btn" id="pbuy">${I.spark} Subscribe</button>
+   <p class="fine">Paid through Google Play. Renews every month. Cancel anytime in Play Store → Subscriptions.</p>
+   <button class="wlink dark" id="prest">Restore purchase</button>`}`);
+ const x=el.querySelector('[data-x]');if(x)x.onclick=()=>closeTop();
+ const man=el.querySelector('#pman');if(man)man.onclick=()=>{const u=`https://play.google.com/store/account/subscriptions?sku=${encodeURIComponent(pid)}&package=com.namanchouhan.milan`;if(NB&&NB.openUrl)NB.openUrl(u);else window.open(u,'_blank')};
+ const rs=el.querySelector('#prest');if(rs)rs.onclick=async()=>{busy(rs,true,'Checking…');await restorePurchases(true);busy(rs,false);if(S.status.plus_active){closeTop();renderTab()}};
+ const buy=el.querySelector('#pbuy');if(buy)buy.onclick=()=>buyPlus(buy);
+ if(!on&&NATIVE.billing){native('products',()=>NB.billingProducts(pid),20000).then(r=>{const pr=(r.products||[]).find(z=>z.productId===pid);const pe=el.querySelector('#pprice');if(pr&&pr.price&&pe)pe.innerHTML=`${esc(pr.price)} <span>/ month</span>`})}
+}
+async function buyPlus(btn){
+ if(!NATIVE.billing)return toast('Subscribing works in the Milan app installed from Google Play');
+ const pid=CFG.plus_product_id||'milan_plus_monthly';
+ busy(btn,true,'Opening Google Play…');
+ await native('products',()=>NB.billingProducts(pid),20000);
+ const r=await native('purchase',()=>NB.billingBuy(pid,uid()),600000);
+ if(r.error){
+  busy(btn,false);
+  if(r.error==='already_owned'){await restorePurchases(true);if(S.status.plus_active){closeTop();renderTab()}return}
+  const msg={cancelled:'',product_not_found:'Milan Plus is not available yet. Please try again later.',unavailable:'Google Play is not available on this phone.',timeout:''}[r.error];
+  if(msg!=='')toast(msg||'Payment did not go through. Please try again.');
+  return;
+ }
+ busy(btn,true,'Activating…');
+ const ok=await handlePurchases(r.purchases||[],true);
+ busy(btn,false);
+ if(ok){closeTop();toast('Welcome to Milan Plus! 🎉');buzz([20,40,20]);renderTab()}
+}
+async function handlePurchases(list,loud){
+ let ok=false;
+ for(const p of list){
+  if(p.state==='PENDING'){if(loud)toast('Payment is pending. Plus starts as soon as it completes.');continue}
+  if(p.state!=='PURCHASED')continue;
+  for(let tries=0;tries<3&&!ok;tries++){
+   try{const d=await raw('/functions/v1/play-verify',{method:'POST',body:{productId:p.productId,purchaseToken:p.token}});if(d&&d.plus_until)ok=true;break}
+   catch(e){if(/billing_not_configured/.test(e.message)){if(loud)toast('Payments are still being set up. Your purchase is safe and will activate soon.');break}
+    if(tries===2&&loud)toast('Could not confirm your payment yet. We\'ll retry when you open the app.');await new Promise(r=>setTimeout(r,1500))}
+  }
+ }
+ await refreshStatus();
+ return ok;
+}
+async function restorePurchases(loud){
+ if(!NATIVE.billing){if(loud)toast('Restore works in the Milan app from Google Play');return}
+ const r=await native('restore',()=>NB.billingRestore(),30000);
+ if(r.error){if(loud)toast('Could not reach Google Play');return}
+ const ok=await handlePurchases(r.purchases||[],loud);
+ if(loud)toast(ok?'Milan Plus restored ✓':'No active Milan Plus subscription found');
 }
 function openWallet(){
  const el=sheet(`<h3>Coin wallet</h3>
@@ -1153,6 +1297,7 @@ function deleteAll(){
 /* ---------------- boot ---------------- */
 window.milanDebug={S,get overlays(){return overlays},uid};
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&S.me){pollChats();if(chatOpen)fetchMsgs(false)}});
+loadConfig();
 if(sess)afterLogin();else showWelcome();
 }
 
