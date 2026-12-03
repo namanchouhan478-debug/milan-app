@@ -13,20 +13,36 @@ jobs:
         with:
           distribution: temurin
           java-version: 17
-      - name: Build debug APK
+      - name: Build APK (testing)
         run: |
           echo "sdk.dir=$ANDROID_HOME" > local.properties
           chmod +x gradlew
           ./gradlew assembleDebug --no-daemon --stacktrace
           cp app/build/outputs/apk/debug/app-debug.apk Milan.apk
+      - name: Build AAB for Play Store (only if upload key secrets are set)
+        env:
+          MILAN_UPLOAD_KEYSTORE_B64: ${{ secrets.MILAN_UPLOAD_KEYSTORE_B64 }}
+          MILAN_UPLOAD_STORE_PASSWORD: ${{ secrets.MILAN_UPLOAD_STORE_PASSWORD }}
+          MILAN_UPLOAD_KEY_ALIAS: ${{ secrets.MILAN_UPLOAD_KEY_ALIAS }}
+          MILAN_UPLOAD_KEY_PASSWORD: ${{ secrets.MILAN_UPLOAD_KEY_PASSWORD }}
+        run: |
+          if [ -z "$MILAN_UPLOAD_KEYSTORE_B64" ]; then echo "No upload key yet - skipping AAB"; exit 0; fi
+          echo "$MILAN_UPLOAD_KEYSTORE_B64" | base64 -d > app/upload.jks
+          ./gradlew bundleRelease --no-daemon --stacktrace
+          cp app/build/outputs/bundle/release/app-release.aab Milan.aab
+          rm -f app/upload.jks
       - uses: actions/upload-artifact@v4
         with:
-          name: Milan-APK
-          path: Milan.apk
-      - name: Publish APK to Releases
+          name: Milan-builds
+          path: |
+            Milan.apk
+            Milan.aab
+          if-no-files-found: ignore
+      - name: Publish to Releases
         if: github.ref == 'refs/heads/main'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
+          FILES="Milan.apk"; [ -f Milan.aab ] && FILES="$FILES Milan.aab"
           gh release delete latest --yes --cleanup-tag || true
-          gh release create latest Milan.apk --title "Milan APK (latest)" --notes "Debug build from ${GITHUB_SHA::7}. Install on Android: allow 'Install unknown apps' when asked."
+          gh release create latest $FILES --title "Milan (latest build ${GITHUB_RUN_NUMBER})" --notes "Build ${GITHUB_RUN_NUMBER} from ${GITHUB_SHA::7}. Milan.apk = install on phone for testing. Milan.aab = upload to Play Console (only when upload key is set)."

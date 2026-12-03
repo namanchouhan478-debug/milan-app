@@ -1,31 +1,67 @@
 package com.milan.dating;
 
-import android.Manifest;
 import android.app.Activity;
 import android.content.Intent;
-import android.content.pm.PackageManager;
 import android.graphics.Insets;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
+import android.os.CancellationSignal;
+import android.os.Handler;
+import android.os.Looper;
 import android.view.WindowInsets;
-import android.webkit.PermissionRequest;
+import android.webkit.JavascriptInterface;
 import android.webkit.ValueCallback;
 import android.webkit.WebChromeClient;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
 
+import androidx.annotation.NonNull;
+import androidx.credentials.Credential;
+import androidx.credentials.CredentialManager;
+import androidx.credentials.CredentialManagerCallback;
+import androidx.credentials.CustomCredential;
+import androidx.credentials.GetCredentialRequest;
+import androidx.credentials.GetCredentialResponse;
+import androidx.credentials.exceptions.GetCredentialCancellationException;
+import androidx.credentials.exceptions.GetCredentialException;
+import androidx.credentials.exceptions.NoCredentialException;
+
+import com.android.billingclient.api.BillingClient;
+import com.android.billingclient.api.BillingClientStateListener;
+import com.android.billingclient.api.BillingFlowParams;
+import com.android.billingclient.api.BillingResult;
+import com.android.billingclient.api.PendingPurchasesParams;
+import com.android.billingclient.api.ProductDetails;
+import com.android.billingclient.api.Purchase;
+import com.android.billingclient.api.QueryProductDetailsParams;
+import com.android.billingclient.api.QueryPurchasesParams;
+import com.google.android.libraries.identity.googleid.GetSignInWithGoogleOption;
+import com.google.android.libraries.identity.googleid.GoogleIdTokenCredential;
+
+import org.json.JSONArray;
+import org.json.JSONObject;
+
+import java.nio.charset.StandardCharsets;
+import java.security.MessageDigest;
 import java.util.ArrayList;
+import java.util.Collections;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
+import java.util.concurrent.Executor;
 
 public class MainActivity extends Activity {
 
     private static final int PICK_PHOTO = 101;
-    private static final int MEDIA_PERMS = 102;
-    private PermissionRequest pendingMedia;
     private WebView webView;
     private ValueCallback<Uri[]> photoCallback;
+    private final Handler main = new Handler(Looper.getMainLooper());
+    private final Executor mainExecutor = main::post;
+
+    private BillingClient billing;
+    private final Map<String, ProductDetails> products = new HashMap<>();
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -45,31 +81,23 @@ public class MainActivity extends Activity {
 
         WebSettings s = webView.getSettings();
         s.setJavaScriptEnabled(true);
-        s.setDomStorageEnabled(true);      // profile, matches, chats save karne ke liye
+        s.setDomStorageEnabled(true);
         s.setAllowFileAccess(true);
-        s.setMediaPlaybackRequiresUserGesture(false); // video call mein apna camera turant dikhe
+        s.setMediaPlaybackRequiresUserGesture(false);
 
-        webView.setWebViewClient(new WebViewClient());
-        webView.setWebChromeClient(new WebChromeClient() {
-            // Video call: camera aur mic ki permission
+        webView.addJavascriptInterface(new Bridge(), "MilanNative");
+        webView.setWebViewClient(new WebViewClient() {
             @Override
-            public void onPermissionRequest(PermissionRequest request) {
-                runOnUiThread(() -> {
-                    if (pendingMedia != null) pendingMedia.deny();
-                    pendingMedia = request;
-                    List<String> need = new ArrayList<>();
-                    for (String r : request.getResources()) {
-                        if (PermissionRequest.RESOURCE_VIDEO_CAPTURE.equals(r) && !has(Manifest.permission.CAMERA))
-                            need.add(Manifest.permission.CAMERA);
-                        if (PermissionRequest.RESOURCE_AUDIO_CAPTURE.equals(r) && !has(Manifest.permission.RECORD_AUDIO))
-                            need.add(Manifest.permission.RECORD_AUDIO);
-                    }
-                    if (need.isEmpty()) answerMedia();
-                    else requestPermissions(need.toArray(new String[0]), MEDIA_PERMS);
-                });
+            public boolean shouldOverrideUrlLoading(WebView view, String url) {
+                // Bahar ke links (privacy policy, Play subscriptions) browser mein khulein
+                if (url.startsWith("http")) {
+                    try { startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(url))); } catch (Exception ignored) { }
+                    return true;
+                }
+                return false;
             }
-
-            // Profile photo ke liye gallery kholna
+        });
+        webView.setWebChromeClient(new WebChromeClient() {
             @Override
             public boolean onShowFileChooser(WebView view, ValueCallback<Uri[]> callback,
                                              FileChooserParams params) {
@@ -88,7 +116,222 @@ public class MainActivity extends Activity {
             }
         });
 
+        setupBilling();
         webView.loadUrl("file:///android_asset/index.html");
+    }
+
+    /* ------------------------------------------------------------------ */
+    /*  JavaScript ko jawab bhejna                                         */
+    /* ------------------------------------------------------------------ */
+    private void callJs(String fn, JSONObject data) {
+        final String js = "window.milanNative&&window.milanNative." + fn + "(" + JSONObject.quote(data.toString()) + ")";
+        main.post(() -> webView.evaluateJavascript(js, null));
+    }
+
+    private static JSONObject obj(Object... kv) {
+        JSONObject o = new JSONObject();
+        try { for (int i = 0; i + 1 < kv.length; i += 2) o.put((String) kv[i], kv[i + 1]); } catch (Exception ignored) { }
+        return o;
+    }
+
+    private static String sha256Hex(String s) {
+        try {
+            byte[] d = MessageDigest.getInstance("SHA-256").digest(s.getBytes(StandardCharsets.UTF_8));
+            StringBuilder b = new StringBuilder();
+            for (byte x : d) b.append(String.format("%02x", x));
+            return b.toString();
+        } catch (Exception e) { return s; }
+    }
+
+    /* ------------------------------------------------------------------ */
+    /*  Google se login                                                    */
+    /* ------------------------------------------------------------------ */
+    private void googleSignIn(String webClientId, String rawNonce) {
+        try {
+            GetSignInWithGoogleOption option = new GetSignInWithGoogleOption.Builder(webClientId)
+                    .setNonce(sha256Hex(rawNonce))   // Google ko hashed nonce, Supabase ko raw nonce
+                    .build();
+            GetCredentialRequest request = new GetCredentialRequest.Builder()
+                    .addCredentialOption(option)
+                    .build();
+            CredentialManager cm = CredentialManager.create(this);
+            cm.getCredentialAsync(this, request, new CancellationSignal(), mainExecutor,
+                    new CredentialManagerCallback<GetCredentialResponse, GetCredentialException>() {
+                        @Override
+                        public void onResult(GetCredentialResponse response) {
+                            Credential c = response.getCredential();
+                            if (c instanceof CustomCredential
+                                    && GoogleIdTokenCredential.TYPE_GOOGLE_ID_TOKEN_CREDENTIAL.equals(c.getType())) {
+                                try {
+                                    GoogleIdTokenCredential g = GoogleIdTokenCredential.createFrom(c.getData());
+                                    callJs("onGoogle", obj("idToken", g.getIdToken(),
+                                            "name", g.getDisplayName() == null ? "" : g.getDisplayName()));
+                                } catch (Exception e) {
+                                    callJs("onGoogle", obj("error", "bad_token", "message", String.valueOf(e.getMessage())));
+                                }
+                            } else {
+                                callJs("onGoogle", obj("error", "bad_credential"));
+                            }
+                        }
+
+                        @Override
+                        public void onError(@NonNull GetCredentialException e) {
+                            String code = (e instanceof GetCredentialCancellationException) ? "cancelled"
+                                    : (e instanceof NoCredentialException) ? "no_account" : "failed";
+                            callJs("onGoogle", obj("error", code, "message", String.valueOf(e.getMessage())));
+                        }
+                    });
+        } catch (Exception e) {
+            callJs("onGoogle", obj("error", "failed", "message", String.valueOf(e.getMessage())));
+        }
+    }
+
+    /* ------------------------------------------------------------------ */
+    /*  Google Play Billing                                                */
+    /* ------------------------------------------------------------------ */
+    private void setupBilling() {
+        billing = BillingClient.newBuilder(this)
+                .setListener(this::onPurchasesUpdated)
+                .enablePendingPurchases(PendingPurchasesParams.newBuilder().enableOneTimeProducts().build())
+                .build();
+        connectBilling(null);
+    }
+
+    private void connectBilling(Runnable then) {
+        if (billing.isReady()) { if (then != null) then.run(); return; }
+        billing.startConnection(new BillingClientStateListener() {
+            @Override
+            public void onBillingSetupFinished(@NonNull BillingResult r) {
+                if (then != null) main.post(then);
+            }
+
+            @Override
+            public void onBillingServiceDisconnected() { }
+        });
+    }
+
+    private JSONArray purchasesJson(List<Purchase> list) {
+        JSONArray a = new JSONArray();
+        if (list == null) return a;
+        for (Purchase p : list) {
+            String state = p.getPurchaseState() == Purchase.PurchaseState.PURCHASED ? "PURCHASED"
+                    : p.getPurchaseState() == Purchase.PurchaseState.PENDING ? "PENDING" : "UNKNOWN";
+            for (String pid : p.getProducts()) {
+                a.put(obj("productId", pid, "token", p.getPurchaseToken(), "state", state,
+                        "orderId", p.getOrderId() == null ? "" : p.getOrderId(), "acknowledged", p.isAcknowledged()));
+            }
+        }
+        return a;
+    }
+
+    private void queryProducts(String idsCsv) {
+        connectBilling(() -> {
+            if (!billing.isReady()) { callJs("onProducts", obj("error", "unavailable")); return; }
+            List<QueryProductDetailsParams.Product> list = new ArrayList<>();
+            for (String id : idsCsv.split(",")) {
+                if (id.trim().isEmpty()) continue;
+                list.add(QueryProductDetailsParams.Product.newBuilder()
+                        .setProductId(id.trim()).setProductType(BillingClient.ProductType.SUBS).build());
+            }
+            billing.queryProductDetailsAsync(QueryProductDetailsParams.newBuilder().setProductList(list).build(),
+                    (result, details) -> {
+                        JSONArray out = new JSONArray();
+                        if (details != null) for (ProductDetails d : details) {
+                            products.put(d.getProductId(), d);
+                            String price = "";
+                            List<ProductDetails.SubscriptionOfferDetails> offers = d.getSubscriptionOfferDetails();
+                            if (offers != null && !offers.isEmpty()) {
+                                List<ProductDetails.PricingPhase> phases = offers.get(0).getPricingPhases().getPricingPhaseList();
+                                if (!phases.isEmpty()) price = phases.get(phases.size() - 1).getFormattedPrice();
+                            }
+                            out.put(obj("productId", d.getProductId(), "title", d.getName(), "price", price));
+                        }
+                        callJs("onProducts", obj("code", result.getResponseCode(), "products", out));
+                    });
+        });
+    }
+
+    private void buy(String productId, String accountId) {
+        connectBilling(() -> {
+            ProductDetails d = products.get(productId);
+            if (!billing.isReady() || d == null) {
+                callJs("onPurchase", obj("error", billing.isReady() ? "product_not_found" : "unavailable"));
+                return;
+            }
+            List<ProductDetails.SubscriptionOfferDetails> offers = d.getSubscriptionOfferDetails();
+            if (offers == null || offers.isEmpty()) { callJs("onPurchase", obj("error", "no_offer")); return; }
+            BillingFlowParams.ProductDetailsParams pdp = BillingFlowParams.ProductDetailsParams.newBuilder()
+                    .setProductDetails(d)
+                    .setOfferToken(offers.get(0).getOfferToken())
+                    .build();
+            BillingFlowParams params = BillingFlowParams.newBuilder()
+                    .setProductDetailsParamsList(Collections.singletonList(pdp))
+                    .setObfuscatedAccountId(accountId)   // Supabase user id: server isi se check karta hai
+                    .build();
+            BillingResult r = billing.launchBillingFlow(this, params);
+            if (r.getResponseCode() != BillingClient.BillingResponseCode.OK) {
+                callJs("onPurchase", obj("error", "launch_failed", "code", r.getResponseCode()));
+            }
+        });
+    }
+
+    private void onPurchasesUpdated(@NonNull BillingResult r, List<Purchase> purchases) {
+        int code = r.getResponseCode();
+        if (code == BillingClient.BillingResponseCode.OK) {
+            callJs("onPurchase", obj("code", code, "purchases", purchasesJson(purchases)));
+        } else if (code == BillingClient.BillingResponseCode.USER_CANCELED) {
+            callJs("onPurchase", obj("error", "cancelled"));
+        } else if (code == BillingClient.BillingResponseCode.ITEM_ALREADY_OWNED) {
+            callJs("onPurchase", obj("error", "already_owned"));
+        } else {
+            callJs("onPurchase", obj("error", "failed", "code", code));
+        }
+    }
+
+    private void restore() {
+        connectBilling(() -> {
+            if (!billing.isReady()) { callJs("onRestore", obj("error", "unavailable")); return; }
+            billing.queryPurchasesAsync(QueryPurchasesParams.newBuilder()
+                            .setProductType(BillingClient.ProductType.SUBS).build(),
+                    (result, list) -> callJs("onRestore", obj("code", result.getResponseCode(), "purchases", purchasesJson(list))));
+        });
+    }
+
+    /* ------------------------------------------------------------------ */
+    /*  JavaScript se aane wale calls (window.MilanNative)                 */
+    /* ------------------------------------------------------------------ */
+    private class Bridge {
+        @JavascriptInterface
+        public boolean has(String feature) {
+            return "google".equals(feature) || "billing".equals(feature);
+        }
+
+        @JavascriptInterface
+        public void googleSignIn(String webClientId, String rawNonce) {
+            main.post(() -> MainActivity.this.googleSignIn(webClientId, rawNonce));
+        }
+
+        @JavascriptInterface
+        public void billingProducts(String idsCsv) {
+            main.post(() -> queryProducts(idsCsv));
+        }
+
+        @JavascriptInterface
+        public void billingBuy(String productId, String accountId) {
+            main.post(() -> buy(productId, accountId));
+        }
+
+        @JavascriptInterface
+        public void billingRestore() {
+            main.post(MainActivity.this::restore);
+        }
+
+        @JavascriptInterface
+        public void openUrl(String url) {
+            main.post(() -> {
+                try { startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(url))); } catch (Exception ignored) { }
+            });
+        }
     }
 
     @Override
@@ -104,26 +347,10 @@ public class MainActivity extends Activity {
         }
     }
 
-    private boolean has(String perm) {
-        return checkSelfPermission(perm) == PackageManager.PERMISSION_GRANTED;
-    }
-
-    private void answerMedia() {
-        if (pendingMedia == null) return;
-        List<String> ok = new ArrayList<>();
-        for (String r : pendingMedia.getResources()) {
-            if (PermissionRequest.RESOURCE_VIDEO_CAPTURE.equals(r) && has(Manifest.permission.CAMERA)) ok.add(r);
-            if (PermissionRequest.RESOURCE_AUDIO_CAPTURE.equals(r) && has(Manifest.permission.RECORD_AUDIO)) ok.add(r);
-        }
-        if (ok.isEmpty()) pendingMedia.deny();
-        else pendingMedia.grant(ok.toArray(new String[0]));
-        pendingMedia = null;
-    }
-
     @Override
-    public void onRequestPermissionsResult(int requestCode, String[] permissions, int[] results) {
-        super.onRequestPermissionsResult(requestCode, permissions, results);
-        if (requestCode == MEDIA_PERMS) answerMedia();
+    protected void onDestroy() {
+        if (billing != null) billing.endConnection();
+        super.onDestroy();
     }
 
     // Back button: pehle app ke andar ki screen band ho, phir app se bahar
