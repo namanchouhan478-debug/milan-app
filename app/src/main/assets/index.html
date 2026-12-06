@@ -391,6 +391,51 @@ nav.bn button.on .ic{stroke-width:2.4}
 <div id="app"></div>
 
 <style>
+/* board games */
+.btiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;padding:0 16px 4px}
+.btile{color:#fff;border-radius:22px;padding:14px 8px 12px;display:flex;flex-direction:column;align-items:center;gap:4px;box-shadow:0 10px 22px rgba(70,20,45,.15);transition:transform .15s;min-height:96px;justify-content:center}
+.btile:active{transform:scale(.96)}
+.btile .ge{font-size:30px}.btile b{font-size:14px;font-weight:850;text-align:center;line-height:1.15}
+.bban{text-align:center;font-weight:850;font-size:17px;padding:10px;border-radius:16px;background:#f1ecef;color:var(--mut);margin-bottom:12px}
+.bban.turn{background:var(--grad);color:#fff;box-shadow:0 8px 18px rgba(255,61,113,.25)}
+.bban.win{background:#e6f7ee;color:#0d7a48}.bban.lose{background:#fff0f3;color:#b4123a}
+.me-tag{text-align:center;font-size:13.5px;color:var(--mut);font-weight:650;margin-bottom:12px}
+.me-tag b{display:inline-grid;place-items:center;min-width:22px}
+.m0{color:#ff3d71}.m1{color:#7c5cff}
+.ttt{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;max-width:330px;margin:0 auto;aspect-ratio:1}
+.tc{background:var(--sf);border-radius:20px;font-size:52px;font-weight:900;box-shadow:var(--sh2);display:grid;place-items:center;line-height:1;transition:transform .12s}
+.tc:active{transform:scale(.94)}
+.tc.m0{color:#ff3d71}.tc.m1{color:#7c5cff}.tc.win{background:#fff0f4;box-shadow:0 0 0 3px #ffb3c6}
+.c4{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;background:linear-gradient(160deg,#3b5bdb,#5f3dc4);padding:8px;border-radius:22px;max-width:380px;margin:0 auto;box-shadow:0 14px 28px rgba(59,91,219,.3)}
+.c4col{display:flex;flex-direction:column;gap:4px;padding:2px;border-radius:12px}
+.c4col:active{background:rgba(255,255,255,.12)}
+.c4col i{aspect-ratio:1;border-radius:50%;background:#eef1ff;box-shadow:inset 0 3px 5px rgba(0,0,0,.18)}
+.c4col i.m0{background:radial-gradient(circle at 35% 30%,#ff8fab,#ff3d71)}
+.c4col i.m1{background:radial-gradient(circle at 35% 30%,#ffe066,#f5b301)}
+.c4col i.last{box-shadow:0 0 0 3px #fff}
+.c4m{display:inline-block!important;width:16px;height:16px;border-radius:50%;vertical-align:-3px;background:#ff3d71}.c4m.m1{background:#f5b301}
+.lm.m0{color:#ff3d71}.lm.m1{color:#d49a00}
+.ludo{position:relative;width:100%;max-width:400px;margin:0 auto;aspect-ratio:1;border-radius:18px;overflow:hidden;box-shadow:0 14px 30px rgba(70,20,45,.18);background:#fff}
+.lgrid{position:absolute;inset:0;display:grid;grid-template-columns:repeat(15,1fr);grid-template-rows:repeat(15,1fr)}
+.lc{border:.5px solid #efe6ea;background:#fff;position:relative}
+.lc.yard{border:0}
+.lc.y0{background:#ffd6e0}.lc.y1{background:#ffefb0}.lc.yg{background:#dff3e6}.lc.yb{background:#dbeafe}
+.lc.mid{background:#fff;border:0}
+.lc.s0,.lc.h0{background:#ff7a99}.lc.s1,.lc.h1{background:#ffd23f}.lc.sg,.lc.hg{background:#9ad9b1}.lc.sb,.lc.hb{background:#9cc3f5}
+.lc.star::after{content:"★";position:absolute;inset:0;display:grid;place-items:center;font-size:9px;color:#c9b7bf}
+.lhome{position:absolute;left:40%;top:40%;width:20%;height:20%;background:conic-gradient(from 45deg,#ffd23f 0 25%,#9cc3f5 0 50%,#ff7a99 0 75%,#9ad9b1 0 100%)}
+.tok{position:absolute;width:6.67%;height:6.67%;transform:translate(-50%,-50%);display:grid;place-items:center;transition:left .35s ease,top .35s ease;z-index:2}
+.tok span{width:78%;height:78%;border-radius:50%;border:2.5px solid #fff;box-shadow:0 2px 5px rgba(0,0,0,.35)}
+.tok.p0 span{background:radial-gradient(circle at 35% 30%,#ff9fb5,#e11d48)}
+.tok.p1 span{background:radial-gradient(circle at 35% 30%,#ffe680,#d49a00)}
+.tok.can{z-index:3}.tok.can span{animation:tokp .8s ease-in-out infinite;box-shadow:0 0 0 3px rgba(255,255,255,.9),0 0 12px 4px rgba(255,61,113,.6)}
+@keyframes tokp{50%{transform:scale(1.18)}}
+.lctl{display:flex;align-items:center;gap:12px;margin:14px auto 0;max-width:400px;background:var(--sf);border-radius:20px;padding:10px 12px;box-shadow:var(--sh2)}
+.lnote{flex:1;font-size:13.5px;color:var(--ink);line-height:1.35}.lnote b{display:block;color:var(--p1);margin-top:2px}
+.die{width:48px;height:48px;border-radius:12px;background:#fff;box-shadow:inset 0 0 0 2px #f1e4ea,0 4px 10px rgba(0,0,0,.1);display:grid;grid-template-columns:repeat(3,1fr);padding:7px;gap:2px;flex-shrink:0}
+.die i{border-radius:50%}.die i.on{background:var(--ink)}
+</style>
+<style>
 /* couples games */
 nav.bn button{font-size:10.5px}
 .gtiles{display:flex;flex-direction:column;gap:12px;padding:0 16px 6px}
@@ -1214,23 +1259,27 @@ const GAMES={
 let gameOpen=null,gameTimer=null;
 function pickQs(kind){const g=GAMES[kind],idx=[...g.qs.keys()];for(let i=idx.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[idx[i],idx[j]]=[idx[j],idx[i]]}return idx.slice(0,g.n)}
 function gStatus(r){const n=(r.questions||[]).length;if(r.mine<n)return {k:'turn',t:'Your turn',cls:'turn'};if(r.theirs<n)return {k:'wait',t:`Waiting for ${r.partner_name}`,cls:'wait'};return {k:'done',t:'See results 💞',cls:'done'}}
-async function pollGames(){try{S.games=await rpc('my_games')||[];const n=S.games.filter(r=>gStatus(r).k==='turn').length;const b=$('#gbdg');if(b){b.style.display=n?'grid':'none';b.textContent=n>9?'9+':n}}catch(e){}}
+async function pollGames(){try{const [gs]=await Promise.all([rpc('my_games'),pollBoards()]);S.games=gs||[];const n=S.games.filter(r=>gStatus(r).k==='turn').length+(S.boards||[]).filter(r=>bStatus(r).k==='turn').length;const b=$('#gbdg');if(b){b.style.display=n?'grid':'none';b.textContent=n>9?'9+':n}}catch(e){}}
 async function renderGames(v){
  v.innerHTML=`<div class="sec-h"><h2>Couples Games</h2><span>Play with your matches</span></div>
+  <div class="sec-h" style="margin-top:0"><h2 style="font-size:17px">Board games</h2></div>
+  <div class="btiles">${Object.entries(BOARDS).map(([k,g])=>`<button class="btile" data-b="${k}" style="background:${g.bg}"><span class="ge">${g.emoji}</span><b>${g.name}</b></button>`).join('')}</div>
+  <div class="sec-h"><h2 style="font-size:17px">Fun questions</h2></div>
   <div class="gtiles">${Object.entries(GAMES).map(([k,g])=>`<button class="gtile" data-k="${k}" style="background:${g.bg}"><span class="ge">${g.emoji}</span><b>${g.name}</b><small>${g.desc}</small><span class="gplay">Play ${I.chev}</span></button>`).join('')}</div>
   <div class="sec-h"><h2 style="font-size:18px">Your games</h2></div><div id="glist">${loading('Loading games…')}</div>`;
  v.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>pickPartner(b.dataset.k));
+ v.querySelectorAll('[data-b]').forEach(b=>b.onclick=()=>pickPartner(b.dataset.b));
  await pollGames();
  if(tab!=='games')return;
  const box=$('#glist');if(!box)return;
- const gs=S.games||[];
- if(!gs.length){box.innerHTML='<p class="hint">No games yet. Pick a game above and send it to one of your matches! 🎮</p>';return}
- box.innerHTML=`<div class="clist">${gs.map((r,i)=>{const st=gStatus(r),g=GAMES[r.kind]||GAMES.tot;
-  return `<button class="li" data-g="${i}">${pic({id:r.partner_id,photos:r.partner_photos},'av')}<div class="t"><b>${g.emoji} ${g.name}</b><small>with ${esc(r.partner_name)}</small></div><span class="gst ${st.cls}">${esc(st.t)}</span></button>`}).join('')}</div>`;
- box.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>openGame(gs[+b.dataset.g].id));
+ const items=[...(S.games||[]).map(r=>({t:new Date(r.created_at).getTime(),q:r})),...(S.boards||[]).map(r=>({t:new Date(r.updated_at).getTime(),b:r}))].sort((a,b)=>b.t-a.t);
+ if(!items.length){box.innerHTML='<p class="hint">No games yet. Pick a game above and send it to one of your matches! 🎮</p>';return}
+ box.innerHTML=`<div class="clist">${items.map((it,i)=>{const r=it.q||it.b,st=it.q?gStatus(r):bStatus(r),g=it.q?(GAMES[r.kind]||GAMES.tot):BOARDS[r.kind];
+  return `<button class="li" data-i="${i}">${pic({id:r.partner_id,photos:r.partner_photos},'av')}<div class="t"><b>${g.emoji} ${g.name}</b><small>with ${esc(r.partner_name)}</small></div><span class="gst ${st.cls}">${esc(st.t)}</span></button>`}).join('')}</div>`;
+ box.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>{const it=items[+b.dataset.i];if(it.q)openGame(it.q.id);else openBoard(it.b.id)});
 }
 async function pickPartner(kind){
- const g=GAMES[kind];
+ const g=GAMES[kind]||BOARDS[kind];
  const el=sheet(`<h3>${g.emoji} ${g.name}</h3><p class="sub">Who do you want to play with?</p><div id="pp">${loading('Loading…')}</div>`);
  let ms=[];try{ms=await rpc('my_matches')||[]}catch(e){}
  await pollChats();
@@ -1240,12 +1289,14 @@ async function pickPartner(kind){
  const box=el.querySelector('#pp');
  if(!people.length){box.innerHTML=`<p class="sub">You need a match first. Like some profiles in Discover!</p><button class="btn" data-x>Go to Discover</button>`;box.querySelector('[data-x]').onclick=()=>{closeTop();setTab('discover')};return}
  box.innerHTML=`<div class="clist" style="margin:0;box-shadow:none;border:1.5px solid var(--line)">${people.map((p,i)=>`<button class="li" data-p="${i}">${pic(p,'av')}<div class="t"><b>${esc(p.name)}</b><small>${p.tag}</small></div>${I.chev}</button>`).join('')}</div>`;
- box.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{closeTop();startGame(people[+b.dataset.p],kind)});
+ box.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{closeTop();if(BOARDS[kind])startBoard(people[+b.dataset.p],kind);else startGame(people[+b.dataset.p],kind)});
 }
 function chooseGame(p){
- const el=sheet(`<h3>Play a game with ${esc(p.name)}</h3><p class="sub">Fun questions that make chatting easier.</p>
+ const el=sheet(`<h3>Play a game with ${esc(p.name)}</h3><p class="sub">Pick a board game or some fun questions.</p>
+  <div class="btiles" style="padding:0;margin-bottom:12px">${Object.entries(BOARDS).map(([k,g])=>`<button class="btile" data-b="${k}" style="background:${g.bg}"><span class="ge">${g.emoji}</span><b>${g.name}</b></button>`).join('')}</div>
   <div class="gpick">${Object.entries(GAMES).map(([k,g])=>`<button class="gtile sm" data-k="${k}" style="background:${g.bg}"><span class="ge">${g.emoji}</span><b>${g.name}</b><small>${g.desc}</small></button>`).join('')}</div>`);
  el.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{closeTop();startGame(p,b.dataset.k)});
+ el.querySelectorAll('[data-b]').forEach(b=>b.onclick=()=>{closeTop();startBoard(p,b.dataset.b)});
 }
 async function startGame(p,kind){
  const t=h(`<div class="toast"><span class="spin sm"></span> Starting game…</div>`);app.appendChild(t);
@@ -1315,6 +1366,119 @@ async function answerGame(i,val,btn){
   await db.insert('game_answers',{game_id:G.row.id,idx:i,answer:String(val).slice(0,200)});
   G.answers.push({user_id:uid(),idx:i,answer:String(val)});renderGame();refreshGame();
  }catch(e){if(btn)busy(btn,false);toast(e.status===409?'Already answered':friendly(e))}
+}
+
+
+/* ---------------- board games: Ludo, Tic-Tac-Toe, Connect 4 ---------------- */
+const BOARDS={
+ ludo:{name:'Ludo',emoji:'🎲',desc:'Classic 2-player Ludo. Roll, race and capture!',bg:'linear-gradient(135deg,#ff4e50,#f9d423)'},
+ ttt:{name:'Tic-Tac-Toe',emoji:'⭕',desc:'Three in a row wins.',bg:'linear-gradient(135deg,#4facfe,#7c5cff)'},
+ c4:{name:'Connect 4',emoji:'🔴',desc:'Drop discs, connect four.',bg:'linear-gradient(135deg,#f7971e,#ff5f8f)'}
+};
+// Ludo board: 52 rasta squares (Red ki start se clockwise)
+const LPATH=[[6,1],[6,2],[6,3],[6,4],[6,5],[5,6],[4,6],[3,6],[2,6],[1,6],[0,6],[0,7],[0,8],[1,8],[2,8],[3,8],[4,8],[5,8],[6,9],[6,10],[6,11],[6,12],[6,13],[6,14],[7,14],[8,14],[8,13],[8,12],[8,11],[8,10],[8,9],[9,8],[10,8],[11,8],[12,8],[13,8],[14,8],[14,7],[14,6],[13,6],[12,6],[11,6],[10,6],[9,6],[8,5],[8,4],[8,3],[8,2],[8,1],[8,0],[7,0],[6,0]];
+const LSAFE=[0,8,13,21,26,34,39,47],LOFF=[0,26];
+const LYARD=[[[1.5,1.5],[1.5,3.5],[3.5,1.5],[3.5,3.5]],[[10.5,10.5],[10.5,12.5],[12.5,10.5],[12.5,12.5]]];
+const LCOL=['#ff3d71','#f5b301'];
+let boardOpen=null,boardTimer=null;
+function bStatus(r){const me=r.players.indexOf(uid());if(r.status==='won')return r.winner===me?{k:'done',t:'You won 🏆',cls:'done'}:{k:'done',t:`${r.partner_name} won`,cls:'wait'};if(r.status==='draw')return {k:'done',t:'Draw 🤝',cls:'wait'};return r.turn===me?{k:'turn',t:'Your turn',cls:'turn'}:{k:'wait',t:`${r.partner_name}'s turn`,cls:'wait'}}
+async function pollBoards(){try{S.boards=await rpc('my_boards')||[]}catch(e){S.boards=S.boards||[]}}
+async function startBoard(p,kind){
+ const t=h(`<div class="toast"><span class="spin sm"></span> Starting ${BOARDS[kind].name}…</div>`);app.appendChild(t);
+ try{const gid=await rpc('start_board',{p_other:p.id,p_kind:kind});t.remove();await Promise.all([pollBoards(),refreshStatus()]);buzz(15);openBoard(gid)}
+ catch(e){t.remove();if(/FREE_LIMIT/.test(e.message))openPlus(`You've used your ${FREE_CHATS} free chats`);else toast(friendly(e))}
+}
+async function openBoard(gid){
+ const el=pushOv(h(`<div class="screen gscreen"><div class="ch"><button class="ib" data-a="back" aria-label="Back">${I.back}</button><div class="who" id="bwho"></div><button class="ib vbtn" data-a="chat" aria-label="Open chat">${I.chat}</button></div><div class="gbody" id="bbody">${loading('Loading game…')}</div></div>`),
+  ()=>{clearInterval(boardTimer);boardTimer=null;boardOpen=null;Promise.all([pollBoards(),pollGames()]).then(()=>{if(tab==='games')renderTab()})});
+ boardOpen={id:gid,g:null,busy:false};
+ el.querySelector('[data-a=back]').onclick=()=>closeTop();
+ el.querySelector('[data-a=chat]').onclick=()=>{const g=boardOpen&&boardOpen.g;if(!g)return;closeTop();chatGate({id:g.partner_id,name:g.partner_name,photos:g.partner_photos})};
+ el.querySelector('#bbody').addEventListener('click',e=>{const b=e.target.closest('[data-mv]');if(b)boardMove(JSON.parse(b.dataset.mv))});
+ await refreshBoard();
+ clearInterval(boardTimer);boardTimer=setInterval(()=>{if(!document.hidden&&boardOpen&&!boardOpen.busy)refreshBoard()},2000);
+}
+async function refreshBoard(){
+ const B=boardOpen;if(!B)return;
+ try{
+  const rows=await db.get('board_games',`id=eq.${B.id}&select=*`);
+  if(boardOpen!==B||!rows||!rows[0])return;
+  const r=rows[0],partner=(S.boards||[]).find(x=>x.id===B.id)||(await pollBoards(),(S.boards||[]).find(x=>x.id===B.id))||{};
+  const prevMoves=B.g?B.g.moves:null,prevState=B.g?JSON.stringify(B.g.state):'';
+  B.g={...r,partner_id:partner.partner_id,partner_name:partner.partner_name||'Partner',partner_photos:partner.partner_photos};
+  if(prevMoves!==null&&r.moves!==prevMoves&&r.turn===r.players.indexOf(uid())&&r.status==='active')buzz(20);
+  if(prevState!==JSON.stringify(r.state)||prevMoves===null||r.moves!==prevMoves)renderBoard();
+ }catch(e){const bb=$('#bbody');if(bb&&!B.g)bb.innerHTML=`<p class="hint">${esc(friendly(e))}</p>`}
+}
+async function boardMove(mv){
+ const B=boardOpen;if(!B||B.busy)return;
+ B.busy=true;buzz(10);
+ try{
+  await rpc('board_move',{p_game:B.id,p_move:mv});
+  await refreshBoard();
+  const g=B.g;if(g&&g.kind==='ludo'&&g.state.last&&g.state.last.pass&&g.state.last.by===g.players.indexOf(uid()))toast(`You rolled ${g.state.last.roll} — no moves, turn passes`);
+ }catch(e){const m=e.message||'';toast(/NOT_YOUR_TURN/.test(m)?'Wait for your turn':/COLUMN_FULL/.test(m)?'That column is full':/GAME_OVER/.test(m)?'This game is over':/BAD_MOVE/.test(m)?'You can\'t move there':friendly(e));refreshBoard()}
+ B.busy=false;
+}
+function ludoCell(pl,rel,k){
+ if(rel<0)return LYARD[pl][k];
+ if(rel<=50){const q=LPATH[(rel+LOFF[pl])%52];return [q[0]+.5,q[1]+.5]}
+ if(rel<=55)return pl===0?[7.5,rel-50+.5]:[7.5,14-(rel-50)+.5];
+ return pl===0?[7.5,6.9]:[7.5,8.1];
+}
+function ludoBoardHTML(g,me){
+ const st=g.state,t=st.t,myTurn=g.status==='active'&&g.turn===me,d=st.d;
+ const cells=[];const pathIdx={};LPATH.forEach((q,i)=>pathIdx[q[0]+','+q[1]]=i);
+ for(let r=0;r<15;r++)for(let c=0;c<15;c++){
+  let cls='lc';const k=r+','+c,pi=pathIdx[k];
+  if(r<6&&c<6)cls+=' yard y0';else if(r>8&&c>8)cls+=' yard y1';else if(r<6&&c>8)cls+=' yard yg';else if(r>8&&c<6)cls+=' yard yb';
+  else if(r>=6&&r<=8&&c>=6&&c<=8)cls+=' mid';
+  else if(pi!==undefined){cls+=' path';if(pi===0)cls+=' s0';else if(pi===26)cls+=' s1';else if(pi===13)cls+=' sg';else if(pi===39)cls+=' sb';if(LSAFE.includes(pi)&&pi%13!==0)cls+=' star'}
+  else if(r===7&&c>=1&&c<=5)cls+=' h0';else if(r===7&&c>=9&&c<=13)cls+=' h1';else if(c===7&&r>=1&&r<=5)cls+=' hg';else if(c===7&&r>=9&&r<=13)cls+=' hb';
+  cells.push(`<i class="${cls}"></i>`);
+ }
+ const toks=[];const stack={};
+ for(let pl=0;pl<2;pl++)t[pl].forEach((rel,k)=>{
+  const [y,x]=ludoCell(pl,rel,k);const key=y+','+x;const n=stack[key]=(stack[key]||0)+1;
+  const can=myTurn&&pl===me&&d!=null&&((rel===-1&&d===6)||(rel>=0&&rel+d<=56));
+  const ox=(n-1)*0.18,oy=(n-1)*-0.12;
+  toks.push(`<button class="tok p${pl}${can?' can':''}" style="left:${(x+ox)/15*100}%;top:${(y+oy)/15*100}%"${can?` data-mv='{"a":"move","t":${k}}'`:''} aria-label="${pl===me?'Your':'Their'} token ${k+1}"><span></span></button>`);
+ });
+ return `<div class="ludo"><div class="lgrid">${cells.join('')}</div><div class="lhome"></div>${toks.join('')}</div>`;
+}
+const PIPS={1:[5],2:[1,9],3:[1,5,9],4:[1,3,7,9],5:[1,3,5,7,9],6:[1,3,4,6,7,9]};
+function dieHTML(n){return `<span class="die">${[1,2,3,4,5,6,7,8,9].map(i=>`<i class="${n&&PIPS[n].includes(i)?'on':''}"></i>`).join('')}</span>`}
+function renderBoard(){
+ const B=boardOpen,box=$('#bbody');if(!B||!B.g||!box)return;
+ const g=B.g,me=g.players.indexOf(uid()),info=BOARDS[g.kind],st=g.state,pn=esc(g.partner_name);
+ const who=$('#bwho');if(who)who.innerHTML=`${pic({id:g.partner_id,photos:g.partner_photos},'av')}<div class="t"><b>${info.emoji} ${info.name}</b><small style="color:var(--mut)">with ${pn}</small></div>`;
+ const myTurn=g.status==='active'&&g.turn===me;
+ let banner;
+ if(g.status==='won')banner=g.winner===me?`<div class="bban win">🏆 You won! Well played.</div>`:`<div class="bban lose">${pn} won this one. Rematch?</div>`;
+ else if(g.status==='draw')banner=`<div class="bban">🤝 It's a draw!</div>`;
+ else banner=myTurn?`<div class="bban turn">Your turn</div>`:`<div class="bban">Waiting for ${pn}…</div>`;
+ let body='';
+ if(g.kind==='ttt'){
+  const b=st.b,line=st.line||[],sym=['✕','◯'];
+  body=`<div class="me-tag">You are <b class="m${me}">${sym[me]}</b></div><div class="ttt">${b.map((v,i)=>`<button class="tc${v?' m'+(v-1):''}${line.includes(i)?' win':''}"${myTurn&&!v?` data-mv='{"i":${i}}'`:''}>${v?sym[v-1]:''}</button>`).join('')}</div>`;
+ }else if(g.kind==='c4'){
+  const b=st.b,lr=st.last?st.last.r:-1,lc=st.last?st.last.c:-1;
+  body=`<div class="me-tag">You are <b class="c4m m${me}"></b></div><div class="c4">${[0,1,2,3,4,5,6].map(c=>`<button class="c4col"${myTurn?` data-mv='{"c":${c}}'`:''}>${[0,1,2,3,4,5].map(r=>{const v=b[r*7+c];return `<i class="${v?'m'+(v-1):''}${r===lr&&c===lc?' last':''}"></i>`}).join('')}</button>`).join('')}</div>`;
+ }else{
+  const last=st.last,d=st.d;
+  let note='';
+  if(last){const by=last.by===me?'You':pn;note=last.pass?`${by} rolled ${last.roll}, no moves.`:last.tok!=null?`${by} rolled ${last.roll}${last.cap?' and captured a token! 💥':last.to===56?' and reached home! 🏠':'.'}`:`${by} rolled ${last.roll}.`}
+  const canRoll=myTurn&&d==null;
+  body=`<div class="me-tag">You are <b class="lm m${me}">${me===0?'Red':'Yellow'}</b> · ${st.t[me].filter(x=>x===56).length}/4 home · ${pn}: ${st.t[1-me].filter(x=>x===56).length}/4</div>
+   ${ludoBoardHTML(g,me)}
+   <div class="lctl">${dieHTML(d||(last&&last.roll))}<div class="lnote">${esc(note)}${myTurn&&d!=null?'<b>Tap a glowing token to move.</b>':''}</div>
+   ${canRoll?`<button class="btn sm" data-mv='{"a":"roll"}'>🎲 Roll</button>`:''}</div>
+   <p class="fine">6 to bring a token out · land on them to capture (★ squares are safe) · 6, a capture or reaching home = another turn</p>`;
+ }
+ const end=g.status!=='active'?`<div class="row" style="margin-top:16px"><button class="btn ghost" id="bchat">${I.chat} Chat</button><button class="btn" id="bagain">${info.emoji} Rematch</button></div>`:'';
+ box.innerHTML=banner+body+end;
+ const ba=box.querySelector('#bagain');if(ba)ba.onclick=()=>{const p={id:g.partner_id,name:g.partner_name,photos:g.partner_photos};closeTop();startBoard(p,g.kind)};
+ const bc=box.querySelector('#bchat');if(bc)bc.onclick=()=>{const p={id:g.partner_id,name:g.partner_name,photos:g.partner_photos};closeTop();chatGate(p)};
 }
 
 /* ---------------- coming soon: video, Plus, coins ---------------- */
