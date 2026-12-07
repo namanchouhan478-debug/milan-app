@@ -483,6 +483,104 @@ nav.bn button{font-size:10.5px}
 .gans i{color:var(--mut)}
 </style>
 <style>
+/* games v2: live screen, chat dock, fx */
+.gscreen{background:radial-gradient(120% 55% at 0% 0%,#ffe1ea 0,transparent 60%),radial-gradient(110% 50% at 100% 45%,#ebe4ff 0,transparent 60%),radial-gradient(90% 40% at 20% 100%,#fff1d6 0,transparent 60%),var(--bg)}
+.gscreen .ch{background:rgba(255,255,255,.85);backdrop-filter:blur(10px)}
+.ch .snd{font-size:19px}
+.vs{display:flex;align-items:center;gap:6px;padding:10px 12px 2px;flex-shrink:0}
+.vp{flex:1;display:flex;align-items:center;gap:8px;padding:5px 10px 5px 5px;border-radius:40px;background:rgba(255,255,255,.85);box-shadow:var(--sh2);transition:all .3s;min-width:0}
+.vp.r{flex-direction:row-reverse;padding:5px 5px 5px 10px;text-align:right}
+.vp .av{width:38px;height:38px;border:2.5px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.12)}
+.vp .vtx{min-width:0;flex:1;display:block}
+.vp b{font-size:14px;font-weight:850;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.vp small{font-size:11px;color:var(--mut);font-weight:700;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.vp.on{background:var(--grad);color:#fff;box-shadow:0 8px 20px rgba(255,61,113,.35);transform:scale(1.03)}
+.vp.on small{color:rgba(255,255,255,.92)}
+.vp.on .av{animation:pulse 1.6s infinite}
+.vmid{text-align:center;flex-shrink:0;min-width:44px}
+.vmid b{font-size:18px;font-weight:900;letter-spacing:-.02em}
+.vmid b i{font-style:normal;color:var(--p1);margin:0 2px}
+.vmid .vsx{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent;font-size:17px}
+.vmid small{display:block;font-size:9.5px;color:var(--mut);font-weight:800;text-transform:uppercase;letter-spacing:.08em}
+.gscreen .gbody{padding-top:10px}
+.bban{transition:transform .2s}
+.bban.turn{animation:glow 1.8s infinite}
+.bban.bump{animation:bump .5s cubic-bezier(.2,1.6,.4,1),glow 1.8s .5s infinite}
+@keyframes bump{0%{transform:scale(.85)}60%{transform:scale(1.06)}}
+.bban.win{background:linear-gradient(135deg,#ffd166,#ff8a4c);color:#fff;font-size:19px;box-shadow:0 10px 24px rgba(255,138,76,.35);animation:bump .6s}
+.gdock{flex-shrink:0;background:rgba(255,255,255,.95);backdrop-filter:blur(12px);box-shadow:0 -8px 24px rgba(70,20,45,.09);border-radius:24px 24px 0 0;padding:0 10px 10px;position:relative;z-index:3}
+.ghandle{display:block;width:100%;height:16px;position:relative}
+.ghandle i{position:absolute;left:50%;top:6px;width:42px;height:5px;border-radius:3px;background:#e6d8df;transform:translateX(-50%)}
+.ghist{display:flex;flex-direction:column;gap:4px;max-height:76px;overflow:hidden;padding:0 2px 6px;transition:max-height .25s}
+.ghist>:first-child{margin-top:auto}
+.gdock.open .ghist{max-height:38vh;overflow:auto;cursor:auto}
+.gb{max-width:82%;padding:6px 12px;border-radius:16px;font-size:14px;line-height:1.3;overflow-wrap:anywhere;white-space:pre-wrap;animation:pop .22s ease;flex-shrink:0}
+.gb.me{align-self:flex-end;background:var(--grad);color:#fff;border-bottom-right-radius:5px}
+.gb.them{align-self:flex-start;background:#f3ecf0;border-bottom-left-radius:5px}
+.gb.big{font-size:26px;line-height:1.1;background:none!important;padding:0 4px;animation:popin .35s cubic-bezier(.2,1.6,.4,1)}
+.gb.pend{opacity:.6}.gb.fail{opacity:.65;box-shadow:0 0 0 1.5px #e11d48}
+.gph{font-size:13px;color:var(--mut);text-align:center;padding:4px 0 2px}
+.gquick{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:2px 0 8px;margin:0 -10px;padding-left:10px;padding-right:10px}
+.gquick::-webkit-scrollbar{display:none}
+.gquick button{flex-shrink:0;height:34px;border-radius:17px;background:#f6eff3;font-size:13px;font-weight:750;padding:0 12px;transition:transform .12s;white-space:nowrap}
+.gquick .re{width:38px;padding:0;font-size:20px;background:#fff4f7}
+.gquick button:active{transform:scale(.85)}
+.gcomp{display:flex;gap:8px}
+.gcomp input{flex:1;padding:11px 16px;border-radius:24px;border:0;background:#f3ecf0;outline:none;font-size:15.5px}
+.gcomp button{width:44px;height:44px;border-radius:50%;background:var(--grad);color:#fff;display:grid;place-items:center;flex-shrink:0;box-shadow:0 6px 14px rgba(255,61,113,.3)}
+.gcomp button svg{width:19px;height:19px}
+.fly{position:absolute;bottom:170px;z-index:40;pointer-events:none;animation:flyup 2.2s ease-out forwards;opacity:0}
+@keyframes flyup{0%{transform:translateY(0) scale(.3);opacity:0}12%{opacity:1;transform:translateY(-30px) scale(1.15)}100%{transform:translateY(-58vh) rotate(28deg) scale(.95);opacity:0}}
+.fxpop{position:absolute;left:50%;top:40%;z-index:41;pointer-events:none;font-size:27px;font-weight:900;color:#fff;background:var(--grad);padding:14px 24px;border-radius:24px;box-shadow:0 18px 40px rgba(255,61,113,.45);white-space:nowrap;max-width:92%;overflow:hidden;text-overflow:ellipsis;animation:fxp 1.4s cubic-bezier(.2,1.4,.4,1) forwards;letter-spacing:-.02em}
+.fxpop.gold{background:linear-gradient(135deg,#f7b733,#fc4a1a);box-shadow:0 18px 40px rgba(252,74,26,.4)}
+.fxpop.dark{background:linear-gradient(135deg,#3a2540,#7c5cff);box-shadow:0 18px 40px rgba(60,30,90,.4);font-size:20px}
+@keyframes fxp{0%{transform:translate(-50%,-50%) scale(.3);opacity:0}18%{transform:translate(-50%,-50%) scale(1.1);opacity:1}30%{transform:translate(-50%,-50%) scale(1)}78%{transform:translate(-50%,-50%) scale(1);opacity:1}100%{transform:translate(-50%,-80%) scale(.92);opacity:0}}
+.die.rolling{animation:shake .16s linear infinite}
+@keyframes shake{25%{transform:rotate(-16deg) translateY(-4px)}75%{transform:rotate(16deg) translateY(-4px)}}
+.die.bounce{animation:dbounce .55s cubic-bezier(.3,1.6,.5,1)}
+@keyframes dbounce{0%{transform:rotate(-200deg) scale(.4)}}
+.lctl .btn.roll{animation:glow 1.4s infinite;font-size:16px;padding:10px 20px}
+.lctl .btn.roll:disabled{opacity:.6;animation:none}
+.ludo{border:4px solid #fff;box-shadow:0 16px 34px rgba(70,20,45,.2)}
+.ycap{position:absolute;z-index:1;font-size:11px;font-weight:900;letter-spacing:.1em;color:#fff;background:rgba(0,0,0,.25);border-radius:8px;padding:1px 6px;transform:translate(-50%,-50%)}
+.ycap:empty{display:none}
+.y0c{left:20%;top:3.3%}.y1c{left:80%;top:96.5%}
+.tok.hopping{z-index:6}.tok.hopping span{transform:scale(1.3) translateY(-12%);box-shadow:0 8px 10px rgba(0,0,0,.3)}
+.tok.home span{opacity:.9;transform:scale(.8)}
+.tc{background:linear-gradient(160deg,#fff,#fff6f9)}
+.tc.new{animation:popin .4s cubic-bezier(.2,1.6,.4,1)}
+.tc.win{animation:beat .7s 2}
+.ttt{padding:8px;border-radius:26px;background:linear-gradient(135deg,rgba(79,172,254,.18),rgba(124,92,255,.18))}
+.c4col i.drop{animation:c4drop .55s cubic-bezier(.45,1.45,.6,1)}
+@keyframes c4drop{from{transform:translateY(calc((var(--r) + 1) * -118%))}}
+.c4.live .c4col:active i:not(.m0):not(.m1){background:#dfe5ff}
+/* games home */
+.ghero{margin:6px 16px 10px;border-radius:28px;padding:20px 18px 16px;color:#fff;background:linear-gradient(135deg,#ff3d71 0%,#ff7a59 55%,#ffb347 100%);box-shadow:0 16px 34px rgba(255,61,113,.3);position:relative;overflow:hidden}
+.ghero::before{content:"🎲";position:absolute;right:14px;top:10px;font-size:48px;opacity:.9;animation:gfl 3.2s ease-in-out infinite}
+.ghero::after{content:"";position:absolute;right:-50px;bottom:-70px;width:180px;height:180px;border-radius:50%;background:rgba(255,255,255,.14)}
+.ghero small{font-size:11px;font-weight:850;letter-spacing:.14em;opacity:.9}
+.ghero h2{font-size:25px;font-weight:900;letter-spacing:-.03em;margin:4px 0 2px}
+.ghero p{font-size:13.5px;opacity:.92;max-width:75%}
+.gstats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:14px;position:relative;z-index:1}
+.gstats span{background:rgba(255,255,255,.2);border-radius:16px;padding:8px 6px;text-align:center;font-size:11.5px;font-weight:750}
+.gstats b{display:block;font-size:21px;font-weight:900}
+@keyframes gfl{50%{transform:translateY(-6px) rotate(-12deg)}}
+.btile .ge{animation:gfl 3s ease-in-out infinite}
+.btile:nth-child(2) .ge{animation-delay:.5s}.btile:nth-child(3) .ge{animation-delay:1s}
+.btile small{font-size:11px;opacity:.92;font-weight:650;text-align:center;line-height:1.2}
+.turnrow{display:flex;gap:12px;overflow-x:auto;padding:2px 16px 8px;scrollbar-width:none}
+.turnrow::-webkit-scrollbar{display:none}
+.turnc{display:flex;flex-direction:column;align-items:center;gap:2px;flex-shrink:0;width:76px}
+.turnc .ringav{position:relative;padding:3px;border-radius:50%;background:var(--grad);animation:pulse 1.8s infinite}
+.turnc .ringav .av{width:60px;height:60px;border:3px solid #fff}
+.turnc em{position:absolute;right:-4px;bottom:-2px;font-style:normal;font-size:18px;background:#fff;border-radius:50%;width:28px;height:28px;display:grid;place-items:center;box-shadow:0 2px 6px rgba(0,0,0,.15)}
+.turnc b{font-size:13px;font-weight:800;margin-top:4px;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.turnc small{font-size:11px;color:var(--mut);font-weight:650;white-space:nowrap}
+.li.hot{background:#fff5f8}
+.ginv{display:flex;align-items:center;justify-content:center;gap:4px;margin-top:8px;width:100%;padding:8px 12px;border-radius:14px;background:#fff;color:var(--p1);font-weight:850;font-size:14px;box-shadow:0 4px 10px rgba(0,0,0,.08)}
+.bub.them .ginv{background:var(--grad);color:#fff}
+</style>
+<style>
 /* polish v2: auth, photos, motion */
 .welcome .btn{min-height:56px;font-size:16.5px}
 .gbtn{background:#fff!important;color:#1f1f1f!important;box-shadow:0 12px 26px rgba(110,10,45,.22)!important}
@@ -1218,15 +1316,17 @@ async function fetchMsgs(first){
   const add=rows.filter(r=>!known.has(r.id));
   if(add.length){
    c.msgs=c.msgs.filter(m=>!(m.pending&&add.some(r=>r.sender===uid()&&r.body===m.body)));
-   c.msgs.push(...add);c.lastId=Math.max(c.lastId,...add.map(r=>r.id));
+   c.msgs.push(...add);
   }
+  if(rows.length)c.lastId=Math.max(c.lastId,...rows.map(r=>r.id));
   if(first||add.length){renderMsgs();if(add.some(r=>r.sender!==uid())||first)rpc('mark_read',{p_conv:c.cid}).catch(()=>{})}
  }catch(e){if(first){const box=$('#msgs');if(box)box.innerHTML=`<p class="hint">${esc(friendly(e))}</p>`}}
 }
 function renderMsgs(){
  const box=$('#msgs'),c=chatOpen;if(!box||!c)return;
  box.innerHTML=`<div class="mhead"><span class="ringav">${pic(c,'av')}</span><b>${c.is_match?`You matched with ${esc(c.name)}`:`Start chatting with ${esc(c.name)}`}</b>Say hi and be kind 👋</div>`+
-  c.msgs.map(m=>`<div class="bub ${m.sender===uid()?'me':'them'}${m.pending?' pend':''}${m.failed?' fail':''}">${esc(m.body)}<time>${m.failed?'Not sent · tap to retry':m.pending?'Sending…':tm(m.created_at)}</time></div>`).join('');
+  c.msgs.map(m=>`<div class="bub ${m.sender===uid()?'me':'them'}${m.pending?' pend':''}${m.failed?' fail':''}">${esc(m.body)}${/Open the Games tab/.test(m.body)&&!m.pending?'<button class="ginv">▶ Play now</button>':''}<time>${m.failed?'Not sent · tap to retry':m.pending?'Sending…':tm(m.created_at)}</time></div>`).join('');
+ box.querySelectorAll('.ginv').forEach(b=>b.onclick=e=>{e.stopPropagation();openLatestGame(c.id)});
  box.querySelectorAll('.bub.fail').forEach(b=>b.onclick=()=>{const i=[...box.querySelectorAll('.bub')].indexOf(b);const m=c.msgs[i];if(m){c.msgs.splice(i,1);sendMsg(m.body)}});
  box.scrollTop=box.scrollHeight;
 }
@@ -1241,30 +1341,155 @@ async function sendMsg(text){
   if(chatOpen!==c)return;
   const row=r&&r[0];
   c.msgs=c.msgs.filter(m=>m!==tmp);
-  if(row&&!c.msgs.some(m=>m.id===row.id)){c.msgs.push(row);c.lastId=Math.max(c.lastId,row.id)}
+  if(row&&!c.msgs.some(m=>m.id===row.id))c.msgs.push(row);
   renderMsgs();
  }catch(e){tmp.pending=false;tmp.failed=true;renderMsgs();toast(/row-level|violates/i.test(e.message)?'You can\'t message this person':friendly(e))}
+}
+
+/* ---------------- game fx: sound, popups, emoji bursts ---------------- */
+const SND={on:lsGet('milan_snd')!==false,ctx:null};
+function snd(kind){
+ if(!SND.on)return;
+ try{
+  const C=SND.ctx||(SND.ctx=new (window.AudioContext||window.webkitAudioContext)());
+  if(C.state==='suspended')C.resume();
+  const t0=C.currentTime;
+  const tone=(f,st,d,type,vol,f2)=>{const o=C.createOscillator(),g=C.createGain();o.type=type||'sine';o.frequency.setValueAtTime(f,t0+st);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t0+st+d);g.gain.setValueAtTime(.0001,t0+st);g.gain.exponentialRampToValueAtTime(vol||.15,t0+st+.012);g.gain.exponentialRampToValueAtTime(.0001,t0+st+d);o.connect(g);g.connect(C.destination);o.start(t0+st);o.stop(t0+st+d+.03)};
+  const fx={
+   tap:()=>tone(660,0,.06,'triangle',.12),
+   hop:()=>tone(880+Math.random()*120,0,.05,'triangle',.07),
+   dice:()=>{for(let i=0;i<7;i++)tone(260+Math.random()*520,i*.07,.04,'square',.045)},
+   move:()=>tone(520,0,.13,'sine',.15,820),
+   cap:()=>{tone(760,0,.32,'sawtooth',.09,150);tone(140,.05,.25,'sine',.2)},
+   turn:()=>{tone(784,0,.12,'sine',.14);tone(1047,.12,.2,'sine',.14)},
+   msg:()=>{tone(988,0,.07,'sine',.11);tone(1319,.07,.11,'sine',.11)},
+   six:()=>{tone(660,0,.08,'square',.07);tone(990,.08,.16,'square',.07)},
+   home:()=>[659,880,1175].forEach((f,i)=>tone(f,i*.09,.16,'triangle',.14)),
+   win:()=>[523,659,784,1047,1319].forEach((f,i)=>tone(f,i*.11,.26,'triangle',.17)),
+   lose:()=>[392,349,311,262].forEach((f,i)=>tone(f,i*.17,.26,'triangle',.11))
+  };
+  fx[kind]&&fx[kind]();
+ }catch(e){}
+}
+function fxPop(host,html,cls){if(!host)return;host.querySelectorAll('.fxpop').forEach(x=>x.remove());const f=h(`<div class="fxpop ${cls||''}">${html}</div>`);host.appendChild(f);setTimeout(()=>f.remove(),1400)}
+function emojiBurst(host,e){
+ if(!host||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+ for(let i=0;i<10;i++){const s=h(`<span class="fly">${esc(e)}</span>`);s.style.left=(8+Math.random()*80)+'%';s.style.animationDelay=(i*.07)+'s';s.style.fontSize=(26+Math.random()*24)+'px';host.appendChild(s);setTimeout(()=>s.remove(),2600)}
+}
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+
+/* ---------------- in-game chat dock ---------------- */
+const REACTS=['😂','🔥','😍','😘','👏','😤','🥺','😎'];
+const QUICK=['Good move! 👏','Your turn 😏','I\'m winning 😎','Not fair 😤','Lucky you 🍀','Rematch? 🔁','Hehe 🙈'];
+let GC=null;
+function isReact(b){return REACTS.includes(String(b||'').trim())}
+function sndBtn(){return `<button class="ib snd" data-a="snd" aria-label="Sound on or off">${SND.on?'🔊':'🔇'}</button>`}
+function dockHTML(name){return `<div class="gdock" id="gdock"><button type="button" class="ghandle" aria-label="Show chat"><i></i></button>
+ <div class="ghist" id="ghist"><p class="gph">Say something to ${esc(name)} 💬</p></div>
+ <div class="gquick">${REACTS.map(e=>`<button type="button" class="re" data-re="${e}">${e}</button>`).join('')}${QUICK.map(q=>`<button type="button" data-re="${esc(q)}">${esc(q)}</button>`).join('')}</div>
+ <form class="gcomp" id="gcf"><input id="gcin" placeholder="Message ${esc(name)}…" maxlength="500" autocomplete="off"><button aria-label="Send">${I.send}</button></form></div>`}
+function wireGameHeader(el){
+ el.querySelector('[data-a=back]').onclick=()=>closeTop();
+ el.querySelector('[data-a=snd]').onclick=e=>{SND.on=!SND.on;lsSet('milan_snd',SND.on);e.currentTarget.textContent=SND.on?'🔊':'🔇';snd('tap')};
+ el.querySelector('[data-a=chat]').onclick=()=>{const d=el.querySelector('#gdock');d.classList.toggle('open');renderDock();if(d.classList.contains('open'))el.querySelector('#gcin').focus()};
+}
+function mountDock(el,partner){
+ stopDock();
+ const G={el,partner,cid:null,msgs:[],lastId:0,first:true,timer:null};GC=G;
+ const d=el.querySelector('#gdock');
+ const tog=()=>{d.classList.toggle('open');renderDock()};
+ d.querySelector('.ghandle').onclick=tog;
+ d.querySelector('#ghist').onclick=e=>{if(!d.classList.contains('open'))tog()};
+ d.querySelectorAll('[data-re]').forEach(b=>b.onclick=()=>dockSend(b.dataset.re));
+ d.querySelector('#gcf').addEventListener('submit',e=>{e.preventDefault();const i=d.querySelector('#gcin');dockSend(i.value);i.value=''});
+}
+function dockSetCid(cid){const G=GC;if(!G||!cid||G.cid===cid)return;G.cid=cid;dockFetch();clearInterval(G.timer);G.timer=setInterval(()=>{if(!document.hidden)dockFetch()},2500)}
+function stopDock(){if(GC){clearInterval(GC.timer);GC=null}}
+async function dockFetch(){
+ const G=GC;if(!G||!G.cid||G.loading)return;
+ G.loading=true;
+ try{
+  const q=G.first?`conversation_id=eq.${G.cid}&select=id,sender,body,created_at&order=id.desc&limit=30`:`conversation_id=eq.${G.cid}&id=gt.${G.lastId}&select=id,sender,body,created_at&order=id.asc&limit=50`;
+  let rows=await db.get('messages',q)||[];
+  if(GC!==G)return;
+  const wasFirst=G.first;G.first=false;
+  if(wasFirst)rows=rows.reverse();
+  const known=new Set(G.msgs.map(m=>m.id));
+  const add=rows.filter(r=>!known.has(r.id));
+  if(rows.length)G.lastId=Math.max(G.lastId,...rows.map(r=>r.id));
+  if(add.length){
+   G.msgs=G.msgs.filter(m=>!(m.pending&&add.some(r=>r.sender===uid()&&r.body===m.body)));
+   G.msgs.push(...add);if(G.msgs.length>80)G.msgs=G.msgs.slice(-80);
+   const inc=add.filter(r=>r.sender!==uid());
+   if(!wasFirst&&inc.length){snd('msg');buzz(15);inc.forEach(r=>{if(isReact(r.body))emojiBurst(G.el,r.body.trim())})}
+   if(inc.length)rpc('mark_read',{p_conv:G.cid}).catch(()=>{});
+  }
+  if(wasFirst||add.length)renderDock();
+ }catch(e){}
+ finally{G.loading=false}
+}
+function renderDock(){
+ const G=GC;if(!G)return;const d=G.el.querySelector('#gdock'),box=d&&d.querySelector('#ghist');if(!box)return;
+ const open=d.classList.contains('open');
+ const all=G.msgs.filter(m=>!/Open the Games tab/.test(m.body));
+ const list=open?all:all.slice(-2);
+ box.innerHTML=list.length?list.map(m=>`<div class="gb ${m.sender===uid()?'me':'them'}${m.pending?' pend':''}${m.failed?' fail':''}${isReact(m.body)?' big':''}">${esc(m.body)}</div>`).join(''):`<p class="gph">Say something to ${esc(G.partner.name||'them')} 💬</p>`;
+ box.scrollTop=box.scrollHeight;
+}
+async function dockSend(text){
+ text=String(text||'').trim();const G=GC;if(!text||!G)return;
+ if(!G.cid)return toast('Chat is still loading, try again');
+ if(/(\+?91[\s-]?)?[6-9]\d{9}/.test(text.replace(/\s/g,'')))toast('Careful: sharing your phone number this early is not safe');
+ else if(/upi|paytm|gpay|paise|money|₹/i.test(text))toast('Never send money to a match');
+ const tmp={id:'t'+Date.now(),sender:uid(),body:text,pending:true};
+ G.msgs.push(tmp);renderDock();snd('tap');buzz(8);
+ if(isReact(text))emojiBurst(G.el,text);
+ try{
+  const r=await db.insert('messages',{conversation_id:G.cid,body:text},true);
+  if(GC!==G)return;
+  const row=r&&r[0];G.msgs=G.msgs.filter(m=>m!==tmp);
+  if(row&&!G.msgs.some(m=>m.id===row.id))G.msgs.push(row);
+  renderDock();
+ }catch(e){tmp.pending=false;tmp.failed=true;renderDock();toast(/row-level|violates/i.test(e.message)?'You can\'t message this person':friendly(e))}
+}
+function vsHTML(o){
+ const me=S.me||{id:uid()};
+ return `<div class="vs"><div class="vp${o.myTurn?' on':''}">${pic(me,'av')}<div class="vtx"><b>You</b><small>${o.myTag||''}</small></div></div>
+  <div class="vmid">${o.score?`<b>${o.score[0]}<i>:</i>${o.score[1]}</b><small>wins</small>`:'<b class="vsx">VS</b>'}</div>
+  <div class="vp r${o.theirTurn?' on':''}">${pic(o.partner,'av')}<div class="vtx"><b>${esc(o.partner.name||'Partner')}</b><small>${o.theirTag||''}</small></div></div></div>`;
+}
+function h2h(pid){let a=0,b=0;(S.boards||[]).forEach(r=>{if(r.partner_id===pid&&r.status==='won'){if(r.winner===r.players.indexOf(uid()))a++;else b++}});return [a,b]}
+async function openLatestGame(pid){
+ await pollGames();
+ const items=[...(S.boards||[]).filter(r=>r.partner_id===pid).map(r=>({b:r,t:new Date(r.updated_at).getTime(),on:r.status==='active'})),...(S.games||[]).filter(r=>r.partner_id===pid).map(r=>({q:r,t:new Date(r.created_at).getTime(),on:gStatus(r).k!=='done'}))].sort((x,y)=>(y.on-x.on)||(y.t-x.t));
+ if(!items.length)return toast('No game found. Start one from the 🎮 button!');
+ const it=items[0];if(it.b)openBoard(it.b.id);else openGame(it.q.id);
 }
 
 /* ---------------- couples games ---------------- */
 // Question lists: sirf aakhir mein naye jodna, beech ka order kabhi mat badalna (purane games ke index inhi se judte hain)
 const GAMES={
  tot:{name:'This or That',emoji:'⚡',desc:'5 quick picks. See how much you match!',n:5,type:'pick',bg:'linear-gradient(135deg,#ff5f8f,#ffa26b)',
-  qs:[['Chai','Coffee'],['Mountains','Beach'],['Early bird','Night owl'],['Movies','Web series'],['Texting','Calling'],['Street food','Fancy dinner'],['Dogs','Cats'],['Monsoon','Winter'],['Bollywood','Hollywood'],['Road trip','Flight'],['Sweet','Spicy'],['Plan everything','Go with the flow'],['Books','Podcasts'],['Stay in','Go out'],['Cricket','Football'],['Biryani','Pizza'],['Sunrise','Sunset'],['Dance','Sing'],['City life','Village life'],['Gym','Yoga']]},
+  qs:[['Chai','Coffee'],['Mountains','Beach'],['Early bird','Night owl'],['Movies','Web series'],['Texting','Calling'],['Street food','Fancy dinner'],['Dogs','Cats'],['Monsoon','Winter'],['Bollywood','Hollywood'],['Road trip','Flight'],['Sweet','Spicy'],['Plan everything','Go with the flow'],['Books','Podcasts'],['Stay in','Go out'],['Cricket','Football'],['Biryani','Pizza'],['Sunrise','Sunset'],['Dance','Sing'],['City life','Village life'],['Gym','Yoga'],
+   ['Netflix','YouTube'],['Ice cream','Gulab jamun'],['Walk in the rain','Long drive'],['Selfie','Group photo'],['Morning walk','Late night talk'],['Shopping','Gaming'],['Paratha','Dosa'],['Hill station','Beach town'],['Message first','Wait for them'],['Old songs','New songs']]},
  wyr:{name:'Would You Rather',emoji:'🤔',desc:'5 fun choices, then compare answers.',n:5,type:'pick',bg:'linear-gradient(135deg,#7c5cff,#c084fc)',
-  qs:[['Travel the world for a year','Get your dream home today'],['Always be 10 minutes early','Always be 10 minutes late'],['Give up Instagram for a year','Give up movies for a year'],['Live in the mountains','Live by the sea'],['Speak every language','Play every instrument'],['Have a surprise party','Plan your own party'],['Eat only home food forever','Eat only street food forever'],['Go back to your school days','Jump 10 years ahead'],['Have a long phone call','Meet for a short chai'],['Watch the sunrise together','Watch the stars together'],['Cook dinner together','Order your favourite food'],['Win a dance competition','Win a cooking competition'],['No phone on Sundays','No TV ever again'],['Read minds','Be invisible for a day'],['Have a pet dog','Have a pet cat'],['A trip to Goa','A trip to Manali']]},
+  qs:[['Travel the world for a year','Get your dream home today'],['Always be 10 minutes early','Always be 10 minutes late'],['Give up Instagram for a year','Give up movies for a year'],['Live in the mountains','Live by the sea'],['Speak every language','Play every instrument'],['Have a surprise party','Plan your own party'],['Eat only home food forever','Eat only street food forever'],['Go back to your school days','Jump 10 years ahead'],['Have a long phone call','Meet for a short chai'],['Watch the sunrise together','Watch the stars together'],['Cook dinner together','Order your favourite food'],['Win a dance competition','Win a cooking competition'],['No phone on Sundays','No TV ever again'],['Read minds','Be invisible for a day'],['Have a pet dog','Have a pet cat'],['A trip to Goa','A trip to Manali'],
+   ['Have a picnic in the park','Have a candlelight dinner'],['Get a handwritten letter','Get a surprise gift'],['Dance in the rain','Sing at karaoke'],['Plan a trip together','Go on a surprise trip'],['Know the future','Change one thing in the past'],['Spend a day at a mela','Spend a day at the beach'],['Live without music','Live without movies'],['Be famous','Be rich and unknown']]},
  deep:{name:'Get to Know Me',emoji:'💬',desc:'3 questions. Answer to see theirs.',n:3,type:'text',bg:'linear-gradient(135deg,#12b6a0,#5ad1e8)',
-  qs:['What does your perfect weekend look like?','What made you smile today?','What\'s one thing on your bucket list?','What\'s your comfort food?','What does a perfect first date look like to you?','Which song can you listen to on repeat?','What are you most proud of this year?','What\'s your favourite childhood memory?','What do you value most in a partner?','What\'s one habit you want to build?','Who is your biggest inspiration, and why?','What small thing makes your day better?','If you could travel anywhere tomorrow, where would you go?','What do people usually get wrong about you?','How do you like to show someone you care?','What\'s your dream job, if money didn\'t matter?']}
+  qs:['What does your perfect weekend look like?','What made you smile today?','What\'s one thing on your bucket list?','What\'s your comfort food?','What does a perfect first date look like to you?','Which song can you listen to on repeat?','What are you most proud of this year?','What\'s your favourite childhood memory?','What do you value most in a partner?','What\'s one habit you want to build?','Who is your biggest inspiration, and why?','What small thing makes your day better?','If you could travel anywhere tomorrow, where would you go?','What do people usually get wrong about you?','How do you like to show someone you care?','What\'s your dream job, if money didn\'t matter?',
+   'What\'s the best advice you ever got?','What\'s a talent most people don\'t know you have?','What\'s your favourite festival, and why?','Describe yourself in three words.','What\'s the most spontaneous thing you have done?','What would your friends say is your best quality?','Which movie could you watch again and again?','What does a lazy Sunday look like for you?']}
 };
 let gameOpen=null,gameTimer=null;
 function pickQs(kind){const g=GAMES[kind],idx=[...g.qs.keys()];for(let i=idx.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[idx[i],idx[j]]=[idx[j],idx[i]]}return idx.slice(0,g.n)}
 function gStatus(r){const n=(r.questions||[]).length;if(r.mine<n)return {k:'turn',t:'Your turn',cls:'turn'};if(r.theirs<n)return {k:'wait',t:`Waiting for ${r.partner_name}`,cls:'wait'};return {k:'done',t:'See results 💞',cls:'done'}}
 async function pollGames(){try{const [gs]=await Promise.all([rpc('my_games'),pollBoards()]);S.games=gs||[];const n=S.games.filter(r=>gStatus(r).k==='turn').length+(S.boards||[]).filter(r=>bStatus(r).k==='turn').length;const b=$('#gbdg');if(b){b.style.display=n?'grid':'none';b.textContent=n>9?'9+':n}}catch(e){}}
 async function renderGames(v){
- v.innerHTML=`<div class="sec-h"><h2>Couples Games</h2><span>Play with your matches</span></div>
-  <div class="sec-h" style="margin-top:0"><h2 style="font-size:17px">Board games</h2></div>
-  <div class="btiles">${Object.entries(BOARDS).map(([k,g])=>`<button class="btile" data-b="${k}" style="background:${g.bg}"><span class="ge">${g.emoji}</span><b>${g.name}</b></button>`).join('')}</div>
-  <div class="sec-h"><h2 style="font-size:17px">Fun questions</h2></div>
+ v.innerHTML=`<div class="ghero"><small>MILAN GAMES</small><h2>Play, flirt & win 💘</h2><p>A game is the easiest way to break the ice.</p>
+   <div class="gstats" id="gstats"><span><b>–</b>wins</span><span><b>–</b>playing</span><span><b>–</b>your turn</span></div></div>
+  <div id="gturn"></div>
+  <div class="sec-h" style="margin-top:4px"><h2 style="font-size:17px">Board games</h2><span>2 players · live</span></div>
+  <div class="btiles">${Object.entries(BOARDS).map(([k,g])=>`<button class="btile" data-b="${k}" style="background:${g.bg}"><span class="ge">${g.emoji}</span><b>${g.name}</b><small>${g.short}</small></button>`).join('')}</div>
+  <div class="sec-h"><h2 style="font-size:17px">Fun questions</h2><span>Find out how alike you are</span></div>
   <div class="gtiles">${Object.entries(GAMES).map(([k,g])=>`<button class="gtile" data-k="${k}" style="background:${g.bg}"><span class="ge">${g.emoji}</span><b>${g.name}</b><small>${g.desc}</small><span class="gplay">Play ${I.chev}</span></button>`).join('')}</div>
   <div class="sec-h"><h2 style="font-size:18px">Your games</h2></div><div id="glist">${loading('Loading games…')}</div>`;
  v.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>pickPartner(b.dataset.k));
@@ -1272,11 +1497,20 @@ async function renderGames(v){
  await pollGames();
  if(tab!=='games')return;
  const box=$('#glist');if(!box)return;
- const items=[...(S.games||[]).map(r=>({t:new Date(r.created_at).getTime(),q:r})),...(S.boards||[]).map(r=>({t:new Date(r.updated_at).getTime(),b:r}))].sort((a,b)=>b.t-a.t);
- if(!items.length){box.innerHTML='<p class="hint">No games yet. Pick a game above and send it to one of your matches! 🎮</p>';return}
- box.innerHTML=`<div class="clist">${items.map((it,i)=>{const r=it.q||it.b,st=it.q?gStatus(r):bStatus(r),g=it.q?(GAMES[r.kind]||GAMES.tot):BOARDS[r.kind];
-  return `<button class="li" data-i="${i}">${pic({id:r.partner_id,photos:r.partner_photos},'av')}<div class="t"><b>${g.emoji} ${g.name}</b><small>with ${esc(r.partner_name)}</small></div><span class="gst ${st.cls}">${esc(st.t)}</span></button>`}).join('')}</div>`;
- box.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>{const it=items[+b.dataset.i];if(it.q)openGame(it.q.id);else openBoard(it.b.id)});
+ const boards=S.boards||[],games=S.games||[];
+ const wins=boards.filter(r=>r.status==='won'&&r.winner===r.players.indexOf(uid())).length;
+ const playing=boards.filter(r=>r.status==='active').length+games.filter(r=>gStatus(r).k!=='done').length;
+ const items=[...games.map(r=>({t:new Date(r.created_at).getTime(),q:r,st:gStatus(r)})),...boards.map(r=>({t:new Date(r.updated_at).getTime(),b:r,st:bStatus(r)}))].sort((a,b)=>((b.st.k==='turn')-(a.st.k==='turn'))||(b.t-a.t));
+ const turns=items.filter(it=>it.st.k==='turn');
+ const gs=$('#gstats');if(gs)gs.innerHTML=`<span><b>${wins}</b>wins 🏆</span><span><b>${playing}</b>playing</span><span><b>${turns.length}</b>your turn</span>`;
+ const gt=$('#gturn');
+ if(gt&&turns.length)gt.innerHTML=`<div class="sec-h" style="margin-top:0"><h2 style="font-size:17px">Your move 👇</h2></div><div class="turnrow">${turns.slice(0,8).map(it=>{const r=it.q||it.b,g=it.q?(GAMES[r.kind]||GAMES.tot):BOARDS[r.kind];return `<button class="turnc" data-t="${items.indexOf(it)}"><span class="ringav">${pic({id:r.partner_id,photos:r.partner_photos},'av')}<em>${g.emoji}</em></span><b>${esc(r.partner_name)}</b><small>${g.name}</small></button>`}).join('')}</div>`;
+ if(!items.length){box.innerHTML='<p class="hint">No games yet. Pick a game above and send it to one of your matches! 🎮</p>'}
+ else box.innerHTML=`<div class="clist">${items.slice(0,40).map((it,i)=>{const r=it.q||it.b,st=it.st,g=it.q?(GAMES[r.kind]||GAMES.tot):BOARDS[r.kind];
+  return `<button class="li${st.k==='turn'?' hot':''}" data-i="${i}">${pic({id:r.partner_id,photos:r.partner_photos},'av')}<div class="t"><b>${g.emoji} ${g.name}</b><small>with ${esc(r.partner_name)}</small></div><span class="gst ${st.cls}">${esc(st.t)}</span></button>`}).join('')}</div>`;
+ const open=it=>{if(it.q)openGame(it.q.id);else openBoard(it.b.id)};
+ box.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>open(items[+b.dataset.i]));
+ v.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>open(items[+b.dataset.t]));
 }
 async function pickPartner(kind){
  const g=GAMES[kind]||BOARDS[kind];
@@ -1288,12 +1522,12 @@ async function pickPartner(kind){
  for(const c of S.chats)if(!seen.has(c.id)){seen.add(c.id);people.push({id:c.id,name:c.name,age:c.age,photos:c.photos,tag:'Chat'})}
  const box=el.querySelector('#pp');
  if(!people.length){box.innerHTML=`<p class="sub">You need a match first. Like some profiles in Discover!</p><button class="btn" data-x>Go to Discover</button>`;box.querySelector('[data-x]').onclick=()=>{closeTop();setTab('discover')};return}
- box.innerHTML=`<div class="clist" style="margin:0;box-shadow:none;border:1.5px solid var(--line)">${people.map((p,i)=>`<button class="li" data-p="${i}">${pic(p,'av')}<div class="t"><b>${esc(p.name)}</b><small>${p.tag}</small></div>${I.chev}</button>`).join('')}</div>`;
+ box.innerHTML=`<div class="clist" style="margin:0;box-shadow:none;border:1.5px solid var(--line)">${people.map((p,i)=>{const sc=h2h(p.id);return `<button class="li" data-p="${i}">${pic(p,'av')}<div class="t"><b>${esc(p.name)}</b><small>${p.tag}${sc[0]+sc[1]?` · ${sc[0]}:${sc[1]} wins`:''}</small></div>${I.chev}</button>`}).join('')}</div>`;
  box.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{closeTop();if(BOARDS[kind])startBoard(people[+b.dataset.p],kind);else startGame(people[+b.dataset.p],kind)});
 }
 function chooseGame(p){
  const el=sheet(`<h3>Play a game with ${esc(p.name)}</h3><p class="sub">Pick a board game or some fun questions.</p>
-  <div class="btiles" style="padding:0;margin-bottom:12px">${Object.entries(BOARDS).map(([k,g])=>`<button class="btile" data-b="${k}" style="background:${g.bg}"><span class="ge">${g.emoji}</span><b>${g.name}</b></button>`).join('')}</div>
+  <div class="btiles" style="padding:0;margin-bottom:12px">${Object.entries(BOARDS).map(([k,g])=>`<button class="btile" data-b="${k}" style="background:${g.bg}"><span class="ge">${g.emoji}</span><b>${g.name}</b><small>${g.short}</small></button>`).join('')}</div>
   <div class="gpick">${Object.entries(GAMES).map(([k,g])=>`<button class="gtile sm" data-k="${k}" style="background:${g.bg}"><span class="ge">${g.emoji}</span><b>${g.name}</b><small>${g.desc}</small></button>`).join('')}</div>`);
  el.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{closeTop();startGame(p,b.dataset.k)});
  el.querySelectorAll('[data-b]').forEach(b=>b.onclick=()=>{closeTop();startBoard(p,b.dataset.b)});
@@ -1310,12 +1544,14 @@ async function openGame(gid){
  if(!row){await pollGames();row=(S.games||[]).find(r=>r.id===gid)}
  if(!row)return toast('Game not found');
  const g=GAMES[row.kind]||GAMES.tot;
- gameOpen={row,g,answers:[]};
  const el=pushOv(h(`<div class="screen gscreen">
-  <div class="ch"><button class="ib" data-a="back" aria-label="Back">${I.back}</button><div class="who">${pic({id:row.partner_id,photos:row.partner_photos},'av')}<div class="t"><b>${g.emoji} ${g.name}</b><small style="color:var(--mut)">with ${esc(row.partner_name)}</small></div></div><button class="ib vbtn" data-a="chat" aria-label="Open chat">${I.chat}</button></div>
-  <div class="gbody" id="gbody">${loading('Loading…')}</div></div>`),()=>{clearInterval(gameTimer);gameTimer=null;gameOpen=null;pollGames().then(()=>{if(tab==='games')renderTab()})});
- el.querySelector('[data-a=back]').onclick=()=>closeTop();
- el.querySelector('[data-a=chat]').onclick=()=>{closeTop();chatGate({id:row.partner_id,name:row.partner_name,photos:row.partner_photos})};
+  <div class="ch"><button class="ib" data-a="back" aria-label="Back">${I.back}</button><div class="who"><div class="t"><b>${g.emoji} ${g.name}</b><small style="color:var(--mut)">with ${esc(row.partner_name)}</small></div></div>${sndBtn()}<button class="ib vbtn" data-a="chat" aria-label="Chat">${I.chat}</button></div>
+  <div id="vs"></div>
+  <div class="gbody" id="gbody">${loading('Loading…')}</div>${dockHTML(row.partner_name)}</div>`),()=>{clearInterval(gameTimer);gameTimer=null;gameOpen=null;stopDock();pollGames().then(()=>{if(tab==='games')renderTab()})});
+ gameOpen={row,g,answers:[],el,prevKey:null};
+ wireGameHeader(el);
+ mountDock(el,{id:row.partner_id,name:row.partner_name,photos:row.partner_photos});
+ db.get('games',`id=eq.${gid}&select=conversation_id`).then(r=>{if(r&&r[0])dockSetCid(r[0].conversation_id)}).catch(()=>{});
  el.querySelector('#gbody').addEventListener('click',e=>{const b=e.target.closest('[data-ans]');if(b)answerGame(+b.dataset.i,b.dataset.ans,b)});
  el.querySelector('#gbody').addEventListener('submit',e=>{e.preventDefault();const f=e.target;const v=f.querySelector('textarea').value.trim();if(!v)return toast('Write an answer first');answerGame(+f.dataset.i,v,f.querySelector('button'))});
  await refreshGame();
@@ -1326,8 +1562,9 @@ async function refreshGame(){
  try{
   const [ans]=await Promise.all([db.get('game_answers',`game_id=eq.${G.row.id}&select=user_id,idx,answer`),pollGames()]);
   if(gameOpen!==G)return;
+  const before=JSON.stringify(G.answers.map(a=>a.user_id+a.idx).sort());
   G.answers=ans||[];const nr=(S.games||[]).find(r=>r.id===G.row.id);if(nr)G.row=nr;
-  renderGame();
+  if(G.prevKey===null||before!==JSON.stringify(G.answers.map(a=>a.user_id+a.idx).sort())||G.row.theirs!==G.lastTheirs)renderGame();
  }catch(e){const b=$('#gbody');if(b&&!G.answers.length)b.innerHTML=`<p class="hint">${esc(friendly(e))}</p>`}
 }
 function qText(g,qi){const q=g.qs[qi];return g.type==='pick'?(g===GAMES.tot?`${q[0]} or ${q[1]}?`:'Would you rather…'):q}
@@ -1336,8 +1573,15 @@ function renderGame(){
  const G=gameOpen,box=$('#gbody');if(!G||!box)return;
  const {row,g}=G,qs=row.questions||[],n=qs.length,me=uid();
  const mine={},theirs={};G.answers.forEach(a=>{(a.user_id===me?mine:theirs)[a.idx]=a.answer});
+ const myCount=Object.keys(mine).length;
  const cur=[...Array(n).keys()].find(i=>mine[i]===undefined);
+ const done=cur===undefined&&row.theirs>=n;
+ const key=`${row.theirs}|${myCount}|${done}`,fresh=G.prevKey!==null&&G.prevKey!==key,prevTheirs=G.lastTheirs;
+ G.prevKey=key;G.lastTheirs=row.theirs;
+ const vs=G.el.querySelector('#vs');
+ if(vs)vs.innerHTML=vsHTML({partner:{id:row.partner_id,name:row.partner_name,photos:row.partner_photos},myTurn:cur!==undefined,theirTurn:row.theirs<n,myTag:`${myCount}/${n} answered`,theirTag:`${row.theirs}/${n} answered`});
  const dots=`<div class="gdotsrow">${qs.map((_,i)=>`<i class="${mine[i]!==undefined?'d':''}${i===cur?' c':''}"></i>`).join('')}</div>`;
+ if(fresh&&row.theirs>prevTheirs&&!done){snd('msg');fxPop(G.el,`${esc(row.partner_name)} answered ✍️`,'dark')}
  if(cur!==undefined){
   const qi=qs[cur],q=g.qs[qi];
   box.innerHTML=`${dots}<div class="gq" style="background:${g.bg}"><small>Question ${cur+1} of ${n}</small><h2>${esc(qText(g,qi))}</h2>
@@ -1346,34 +1590,37 @@ function renderGame(){
    <p class="hint">${esc(row.partner_name)} has answered ${row.theirs}/${n}. You'll see their answers after you answer.</p>`;
   return;
  }
- const done=row.theirs>=n;
  let head;
- if(!done)head=`<div class="gwait"><div class="ring">${pic({id:row.partner_id,photos:row.partner_photos},'av')}</div><h3>Waiting for ${esc(row.partner_name)}…</h3><p>${row.theirs}/${n} answered. We'll show results as soon as they finish.</p></div>`;
+ if(!done)head=`<div class="gwait"><div class="ring">${pic({id:row.partner_id,photos:row.partner_photos},'av')}</div><h3>Waiting for ${esc(row.partner_name)}…</h3><p>${row.theirs}/${n} answered. Send a nudge in the chat below 👇</p></div>`;
  else if(g.type==='pick'){const same=qs.filter((_,i)=>mine[i]!==undefined&&mine[i]===theirs[i]).length;const pct=Math.round(same/n*100);
-  head=`<div class="gres"><div class="score" style="--p:${pct}"><b>${same}/${n}</b><small>match</small></div><h3>${pct>=80?'You two are so alike! 💞':pct>=50?'Nice match! 😊':'Opposites attract! 😄'}</h3><p>Talk about the ones you picked differently!</p></div>`}
- else head=`<div class="gres"><div class="score" style="--p:100"><b>💬</b></div><h3>You both answered!</h3><p>Pick one answer and keep the chat going.</p></div>`;
+  head=`<div class="gres"><div class="score" style="--p:${pct}"><b>${same}/${n}</b><small>match</small></div><h3>${pct>=80?'You two are so alike! 💞':pct>=50?'Nice match! 😊':'Opposites attract! 😄'}</h3><p>Talk about the ones you picked differently!</p></div>`;
+  if(fresh){snd('win');if(pct>=60)confetti(G.el);fxPop(G.el,`${pct}% match ${pct>=80?'💞':pct>=50?'😊':'😄'}`)}}
+ else{head=`<div class="gres"><div class="score" style="--p:100"><b>💬</b></div><h3>You both answered!</h3><p>Pick one answer and keep the chat going.</p></div>`;if(fresh){snd('win');fxPop(G.el,'Answers unlocked 🔓')}}
  box.innerHTML=`${dots}${head}<div class="glist">${qs.map((qi,i)=>{const a=mine[i],b=theirs[i];const ok=g.type==='pick'&&b!==undefined&&a===b;
   return `<div class="grow"><div class="gqt">${esc(g.type==='pick'&&g!==GAMES.tot?g.qs[qi].join(' / '):qText(g,qi))}</div>
    <div class="gans"><span class="me"><em>You</em>${esc(ansText(g,qi,a))}</span><span class="them"><em>${esc(row.partner_name)}</em>${b===undefined?'<i>…</i>':esc(ansText(g,qi,b))}</span>${ok?'<span class="same">✓</span>':''}</div></div>`}).join('')}</div>
-  <div class="row" style="margin:16px 0 8px"><button class="btn ghost" id="gagain">${I.game} Play again</button><button class="btn" id="gchat">${I.chat} Chat</button></div>`;
- box.querySelector('#gagain').onclick=()=>{const p={id:row.partner_id,name:row.partner_name,photos:row.partner_photos};closeTop();chooseGame(p)};
- box.querySelector('#gchat').onclick=()=>{const p={id:row.partner_id,name:row.partner_name,photos:row.partner_photos};closeTop();chatGate(p)};
+  <div class="row" style="margin:16px 0 8px"><button class="btn ghost" id="gother">🎮 Other games</button><button class="btn" id="gagain">${g.emoji} Play again</button></div>`;
+ const p={id:row.partner_id,name:row.partner_name,photos:row.partner_photos};
+ box.querySelector('#gagain').onclick=()=>{closeTop();startGame(p,row.kind)};
+ box.querySelector('#gother').onclick=()=>{closeTop();chooseGame(p)};
 }
 async function answerGame(i,val,btn){
  const G=gameOpen;if(!G)return;
- if(btn)busy(btn,true);buzz(10);
+ if(btn)busy(btn,true);buzz(10);snd('tap');
  try{
   await db.insert('game_answers',{game_id:G.row.id,idx:i,answer:String(val).slice(0,200)});
-  G.answers.push({user_id:uid(),idx:i,answer:String(val)});renderGame();refreshGame();
+  G.answers.push({user_id:uid(),idx:i,answer:String(val)});
+  G.row={...G.row,mine:(G.row.mine||0)+1};
+  renderGame();refreshGame();
  }catch(e){if(btn)busy(btn,false);toast(e.status===409?'Already answered':friendly(e))}
 }
 
 
 /* ---------------- board games: Ludo, Tic-Tac-Toe, Connect 4 ---------------- */
 const BOARDS={
- ludo:{name:'Ludo',emoji:'🎲',desc:'Classic 2-player Ludo. Roll, race and capture!',bg:'linear-gradient(135deg,#ff4e50,#f9d423)'},
- ttt:{name:'Tic-Tac-Toe',emoji:'⭕',desc:'Three in a row wins.',bg:'linear-gradient(135deg,#4facfe,#7c5cff)'},
- c4:{name:'Connect 4',emoji:'🔴',desc:'Drop discs, connect four.',bg:'linear-gradient(135deg,#f7971e,#ff5f8f)'}
+ ludo:{name:'Ludo',emoji:'🎲',short:'Roll, race, capture',desc:'Classic 2-player Ludo. Roll, race and capture!',bg:'linear-gradient(135deg,#ff4e50,#f9a823)'},
+ ttt:{name:'Tic-Tac-Toe',emoji:'⭕',short:'3 in a row',desc:'Three in a row wins.',bg:'linear-gradient(135deg,#4facfe,#7c5cff)'},
+ c4:{name:'Connect 4',emoji:'🔴',short:'Drop & connect',desc:'Drop discs, connect four.',bg:'linear-gradient(135deg,#f7971e,#ff5f8f)'}
 };
 // Ludo board: 52 rasta squares (Red ki start se clockwise)
 const LPATH=[[6,1],[6,2],[6,3],[6,4],[6,5],[5,6],[4,6],[3,6],[2,6],[1,6],[0,6],[0,7],[0,8],[1,8],[2,8],[3,8],[4,8],[5,8],[6,9],[6,10],[6,11],[6,12],[6,13],[6,14],[7,14],[8,14],[8,13],[8,12],[8,11],[8,10],[8,9],[9,8],[10,8],[11,8],[12,8],[13,8],[14,8],[14,7],[14,6],[13,6],[12,6],[11,6],[10,6],[9,6],[8,5],[8,4],[8,3],[8,2],[8,1],[8,0],[7,0],[6,0]];
@@ -1389,11 +1636,14 @@ async function startBoard(p,kind){
  catch(e){t.remove();if(/FREE_LIMIT/.test(e.message))openPlus(`You've used your ${FREE_CHATS} free chats`);else toast(friendly(e))}
 }
 async function openBoard(gid){
- const el=pushOv(h(`<div class="screen gscreen"><div class="ch"><button class="ib" data-a="back" aria-label="Back">${I.back}</button><div class="who" id="bwho"></div><button class="ib vbtn" data-a="chat" aria-label="Open chat">${I.chat}</button></div><div class="gbody" id="bbody">${loading('Loading game…')}</div></div>`),
-  ()=>{clearInterval(boardTimer);boardTimer=null;boardOpen=null;Promise.all([pollBoards(),pollGames()]).then(()=>{if(tab==='games')renderTab()})});
- boardOpen={id:gid,g:null,busy:false};
- el.querySelector('[data-a=back]').onclick=()=>closeTop();
- el.querySelector('[data-a=chat]').onclick=()=>{const g=boardOpen&&boardOpen.g;if(!g)return;closeTop();chatGate({id:g.partner_id,name:g.partner_name,photos:g.partner_photos})};
+ let pre=(S.boards||[]).find(x=>x.id===gid);
+ if(!pre){await pollBoards();pre=(S.boards||[]).find(x=>x.id===gid)||{}}
+ const pname=pre.partner_name||'Partner';
+ const el=pushOv(h(`<div class="screen gscreen"><div class="ch"><button class="ib" data-a="back" aria-label="Back">${I.back}</button><div class="who" id="bwho"></div>${sndBtn()}<button class="ib vbtn" data-a="chat" aria-label="Chat">${I.chat}</button></div><div id="vs"></div><div class="gbody" id="bbody">${loading('Loading game…')}</div>${dockHTML(pname)}</div>`),
+  ()=>{clearInterval(boardTimer);boardTimer=null;boardOpen=null;stopDock();Promise.all([pollBoards(),pollGames()]).then(()=>{if(tab==='games')renderTab()})});
+ boardOpen={id:gid,g:null,busy:false,el,prevKey:null,prev:{}};
+ wireGameHeader(el);
+ mountDock(el,{id:pre.partner_id,name:pname,photos:pre.partner_photos});
  el.querySelector('#bbody').addEventListener('click',e=>{const b=e.target.closest('[data-mv]');if(b)boardMove(JSON.parse(b.dataset.mv))});
  await refreshBoard();
  clearInterval(boardTimer);boardTimer=setInterval(()=>{if(!document.hidden&&boardOpen&&!boardOpen.busy)refreshBoard()},2000);
@@ -1403,21 +1653,28 @@ async function refreshBoard(){
  try{
   const rows=await db.get('board_games',`id=eq.${B.id}&select=*`);
   if(boardOpen!==B||!rows||!rows[0])return;
-  const r=rows[0],partner=(S.boards||[]).find(x=>x.id===B.id)||(await pollBoards(),(S.boards||[]).find(x=>x.id===B.id))||{};
-  const prevMoves=B.g?B.g.moves:null,prevState=B.g?JSON.stringify(B.g.state):'';
+  const r=rows[0];
+  if((B.g&&B.g.status==='active'&&r.status!=='active')||!(S.boards||[]).some(x=>x.id===B.id))await pollBoards();
+  if(boardOpen!==B)return;
+  const partner=(S.boards||[]).find(x=>x.id===B.id)||{};
+  const prevMoves=B.g?B.g.moves:null,prevState=B.g?JSON.stringify(B.g.state)+B.g.status:'';
   B.g={...r,partner_id:partner.partner_id,partner_name:partner.partner_name||'Partner',partner_photos:partner.partner_photos};
-  if(prevMoves!==null&&r.moves!==prevMoves&&r.turn===r.players.indexOf(uid())&&r.status==='active')buzz(20);
-  if(prevState!==JSON.stringify(r.state)||prevMoves===null||r.moves!==prevMoves)renderBoard();
+  if(GC&&!GC.partner.id)GC.partner={id:B.g.partner_id,name:B.g.partner_name,photos:B.g.partner_photos};
+  dockSetCid(r.conversation_id);
+  if(prevState!==JSON.stringify(r.state)+r.status||prevMoves===null||r.moves!==prevMoves)renderBoard();
  }catch(e){const bb=$('#bbody');if(bb&&!B.g)bb.innerHTML=`<p class="hint">${esc(friendly(e))}</p>`}
 }
 async function boardMove(mv){
  const B=boardOpen;if(!B||B.busy)return;
  B.busy=true;buzz(10);
+ const die=mv.a==='roll'?B.el.querySelector('.die'):null;let anim=null;
+ if(die){die.classList.add('rolling');snd('dice');anim=setInterval(()=>{die.innerHTML=dieInner(1+Math.floor(Math.random()*6))},85);const rb=B.el.querySelector('.roll');if(rb)rb.disabled=true}
+ else snd('tap');
  try{
-  await rpc('board_move',{p_game:B.id,p_move:mv});
+  await Promise.all([rpc('board_move',{p_game:B.id,p_move:mv}),die?wait(750):null]);
+  clearInterval(anim);
   await refreshBoard();
-  const g=B.g;if(g&&g.kind==='ludo'&&g.state.last&&g.state.last.pass&&g.state.last.by===g.players.indexOf(uid()))toast(`You rolled ${g.state.last.roll} — no moves, turn passes`);
- }catch(e){const m=e.message||'';toast(/NOT_YOUR_TURN/.test(m)?'Wait for your turn':/COLUMN_FULL/.test(m)?'That column is full':/GAME_OVER/.test(m)?'This game is over':/BAD_MOVE/.test(m)?'You can\'t move there':friendly(e));refreshBoard()}
+ }catch(e){clearInterval(anim);if(die)die.classList.remove('rolling');const m=e.message||'';toast(/NOT_YOUR_TURN/.test(m)?'Wait for your turn':/COLUMN_FULL/.test(m)?'That column is full':/GAME_OVER/.test(m)?'This game is over':/BAD_MOVE/.test(m)?'You can\'t move there':friendly(e));refreshBoard()}
  B.busy=false;
 }
 function ludoCell(pl,rel,k){
@@ -1442,43 +1699,90 @@ function ludoBoardHTML(g,me){
   const [y,x]=ludoCell(pl,rel,k);const key=y+','+x;const n=stack[key]=(stack[key]||0)+1;
   const can=myTurn&&pl===me&&d!=null&&((rel===-1&&d===6)||(rel>=0&&rel+d<=56));
   const ox=(n-1)*0.18,oy=(n-1)*-0.12;
-  toks.push(`<button class="tok p${pl}${can?' can':''}" style="left:${(x+ox)/15*100}%;top:${(y+oy)/15*100}%"${can?` data-mv='{"a":"move","t":${k}}'`:''} aria-label="${pl===me?'Your':'Their'} token ${k+1}"><span></span></button>`);
+  toks.push(`<button class="tok p${pl}${can?' can':''}${rel===56?' home':''}" data-id="${pl}-${k}" style="left:${(x+ox)/15*100}%;top:${(y+oy)/15*100}%"${can?` data-mv='{"a":"move","t":${k}}'`:''} aria-label="${pl===me?'Your':'Their'} token ${k+1}"><span></span></button>`);
  });
- return `<div class="ludo"><div class="lgrid">${cells.join('')}</div><div class="lhome"></div>${toks.join('')}</div>`;
+ return `<div class="ludo"><div class="lgrid">${cells.join('')}</div><div class="lhome"></div><span class="ycap y0c">${me===0?'YOU':''}</span><span class="ycap y1c">${me===1?'YOU':''}</span>${toks.join('')}</div>`;
 }
 const PIPS={1:[5],2:[1,9],3:[1,5,9],4:[1,3,7,9],5:[1,3,5,7,9],6:[1,3,4,6,7,9]};
-function dieHTML(n){return `<span class="die">${[1,2,3,4,5,6,7,8,9].map(i=>`<i class="${n&&PIPS[n].includes(i)?'on':''}"></i>`).join('')}</span>`}
+function dieInner(n){return [1,2,3,4,5,6,7,8,9].map(i=>`<i class="${n&&PIPS[n].includes(i)?'on':''}"></i>`).join('')}
+function dieHTML(n,cls){return `<span class="die${cls?' '+cls:''}">${dieInner(n)}</span>`}
+function ludoHop(box,L){
+ const tk=box.querySelector(`.tok[data-id="${L.by}-${L.tok}"]`);if(!tk)return;
+ const steps=[];if(L.from<0)steps.push(LYARD[L.by][L.tok],ludoCell(L.by,0,L.tok));else for(let r=L.from;r<=L.to;r++)steps.push(ludoCell(L.by,r,L.tok));
+ if(steps.length<2)return;
+ const fin=[tk.style.left,tk.style.top];
+ const set=([y,x])=>{tk.style.left=x/15*100+'%';tk.style.top=y/15*100+'%'};
+ tk.style.transition='none';set(steps[0]);void tk.offsetWidth;tk.style.transition='left .12s ease,top .12s ease';tk.classList.add('hopping');
+ let i=1;const iv=setInterval(()=>{if(!tk.isConnected)return clearInterval(iv);if(i<steps.length){set(steps[i]);snd('hop');i++}else{clearInterval(iv);tk.style.left=fin[0];tk.style.top=fin[1];setTimeout(()=>{tk.classList.remove('hopping');tk.style.transition=''},160)}},140);
+}
 function renderBoard(){
  const B=boardOpen,box=$('#bbody');if(!B||!B.g||!box)return;
  const g=B.g,me=g.players.indexOf(uid()),info=BOARDS[g.kind],st=g.state,pn=esc(g.partner_name);
- const who=$('#bwho');if(who)who.innerHTML=`${pic({id:g.partner_id,photos:g.partner_photos},'av')}<div class="t"><b>${info.emoji} ${info.name}</b><small style="color:var(--mut)">with ${pn}</small></div>`;
- const myTurn=g.status==='active'&&g.turn===me;
+ const who=$('#bwho');if(who)who.innerHTML=`<div class="t"><b>${info.emoji} ${info.name}</b><small style="color:var(--mut)">with ${pn}</small></div>`;
+ const active=g.status==='active',myTurn=active&&g.turn===me,last=st.last;
+ const key=JSON.stringify(last||null)+g.status+g.turn+g.moves+(st.d==null?'':st.d);
+ const fresh=B.prevKey!==null&&B.prevKey!==key,prev=B.prev||{},lastChanged=fresh&&JSON.stringify(last||null)!==prev.last;
+ B.prevKey=key;
+ const sym=['✕','◯'];
+ let myTag,theirTag;
+ if(g.kind==='ttt'){myTag=`Playing ${sym[me]}`;theirTag=`Playing ${sym[1-me]}`}
+ else if(g.kind==='c4'){myTag=me===0?'🔴 Red':'🟡 Yellow';theirTag=me===0?'🟡 Yellow':'🔴 Red'}
+ else{const hm=st.t[me].filter(x=>x===56).length,ht=st.t[1-me].filter(x=>x===56).length;myTag=`${me===0?'Red':'Yellow'} · ${hm}/4 🏠`;theirTag=`${me===0?'Yellow':'Red'} · ${ht}/4 🏠`}
+ const vs=B.el.querySelector('#vs');
+ if(vs)vs.innerHTML=vsHTML({partner:{id:g.partner_id,name:g.partner_name,photos:g.partner_photos},myTurn,theirTurn:active&&!myTurn,myTag,theirTag,score:h2h(g.partner_id)});
  let banner;
- if(g.status==='won')banner=g.winner===me?`<div class="bban win">🏆 You won! Well played.</div>`:`<div class="bban lose">${pn} won this one. Rematch?</div>`;
+ if(g.status==='won')banner=g.winner===me?`<div class="bban win">🏆 You won! Well played.</div>`:`<div class="bban lose">${pn} won this one. Rematch? 😏</div>`;
  else if(g.status==='draw')banner=`<div class="bban">🤝 It's a draw!</div>`;
- else banner=myTurn?`<div class="bban turn">Your turn</div>`:`<div class="bban">Waiting for ${pn}…</div>`;
+ else banner=myTurn?`<div class="bban turn${fresh&&prev.turn!==g.turn?' bump':''}">Your turn ✨</div>`:`<div class="bban">${pn} is thinking… 🤔</div>`;
  let body='';
+ const prevPos={};
  if(g.kind==='ttt'){
-  const b=st.b,line=st.line||[],sym=['✕','◯'];
-  body=`<div class="me-tag">You are <b class="m${me}">${sym[me]}</b></div><div class="ttt">${b.map((v,i)=>`<button class="tc${v?' m'+(v-1):''}${line.includes(i)?' win':''}"${myTurn&&!v?` data-mv='{"i":${i}}'`:''}>${v?sym[v-1]:''}</button>`).join('')}</div>`;
+  const b=st.b,line=st.line||[];
+  body=`<div class="ttt">${b.map((v,i)=>`<button class="tc${v?' m'+(v-1):''}${line.includes(i)?' win':''}${lastChanged&&last&&last.i===i?' new':''}"${myTurn&&!v?` data-mv='{"i":${i}}'`:''}>${v?sym[v-1]:''}</button>`).join('')}</div>`;
  }else if(g.kind==='c4'){
-  const b=st.b,lr=st.last?st.last.r:-1,lc=st.last?st.last.c:-1;
-  body=`<div class="me-tag">You are <b class="c4m m${me}"></b></div><div class="c4">${[0,1,2,3,4,5,6].map(c=>`<button class="c4col"${myTurn?` data-mv='{"c":${c}}'`:''}>${[0,1,2,3,4,5].map(r=>{const v=b[r*7+c];return `<i class="${v?'m'+(v-1):''}${r===lr&&c===lc?' last':''}"></i>`}).join('')}</button>`).join('')}</div>`;
+  const b=st.b,lr=last?last.r:-1,lc=last?last.c:-1;
+  body=`<div class="c4${myTurn?' live':''}">${[0,1,2,3,4,5,6].map(c=>`<button class="c4col"${myTurn&&!b[c]?` data-mv='{"c":${c}}'`:''}>${[0,1,2,3,4,5].map(r=>{const v=b[r*7+c];return `<i class="${v?'m'+(v-1):''}${r===lr&&c===lc?' last':''}${lastChanged&&r===lr&&c===lc?' drop':''}" style="--r:${r}"></i>`}).join('')}</button>`).join('')}</div>`;
  }else{
-  const last=st.last,d=st.d;
+  box.querySelectorAll('.tok[data-id]').forEach(t=>{prevPos[t.dataset.id]=[t.style.left,t.style.top]});
+  const d=st.d;
   let note='';
   if(last){const by=last.by===me?'You':pn;note=last.pass?`${by} rolled ${last.roll}, no moves.`:last.tok!=null?`${by} rolled ${last.roll}${last.cap?' and captured a token! 💥':last.to===56?' and reached home! 🏠':'.'}`:`${by} rolled ${last.roll}.`}
   const canRoll=myTurn&&d==null;
-  body=`<div class="me-tag">You are <b class="lm m${me}">${me===0?'Red':'Yellow'}</b> · ${st.t[me].filter(x=>x===56).length}/4 home · ${pn}: ${st.t[1-me].filter(x=>x===56).length}/4</div>
-   ${ludoBoardHTML(g,me)}
-   <div class="lctl">${dieHTML(d||(last&&last.roll))}<div class="lnote">${esc(note)}${myTurn&&d!=null?'<b>Tap a glowing token to move.</b>':''}</div>
-   ${canRoll?`<button class="btn sm" data-mv='{"a":"roll"}'>🎲 Roll</button>`:''}</div>
+  const dieN=d||(last&&last.roll);
+  body=`${ludoBoardHTML(g,me)}
+   <div class="lctl">${dieHTML(dieN,lastChanged&&last&&last.roll&&last.tok==null?'bounce':'')}<div class="lnote">${esc(note)||'Roll the dice to start!'}${myTurn&&d!=null?'<b>Tap a glowing token to move.</b>':''}</div>
+   ${canRoll?`<button class="btn sm roll" data-mv='{"a":"roll"}'>🎲 Roll</button>`:''}</div>
    <p class="fine">6 to bring a token out · land on them to capture (★ squares are safe) · 6, a capture or reaching home = another turn</p>`;
  }
- const end=g.status!=='active'?`<div class="row" style="margin-top:16px"><button class="btn ghost" id="bchat">${I.chat} Chat</button><button class="btn" id="bagain">${info.emoji} Rematch</button></div>`:'';
+ const end=!active?`<div class="row" style="margin-top:16px"><button class="btn ghost" id="bother">🎮 Other games</button><button class="btn" id="bagain">${info.emoji} Rematch</button></div>`:'';
  box.innerHTML=banner+body+end;
- const ba=box.querySelector('#bagain');if(ba)ba.onclick=()=>{const p={id:g.partner_id,name:g.partner_name,photos:g.partner_photos};closeTop();startBoard(p,g.kind)};
- const bc=box.querySelector('#bchat');if(bc)bc.onclick=()=>{const p={id:g.partner_id,name:g.partner_name,photos:g.partner_photos};closeTop();chatGate(p)};
+ const p={id:g.partner_id,name:g.partner_name,photos:g.partner_photos};
+ const ba=box.querySelector('#bagain');if(ba)ba.onclick=()=>{closeTop();startBoard(p,g.kind)};
+ const bo=box.querySelector('#bother');if(bo)bo.onclick=()=>{closeTop();chooseGame(p)};
+ // animations
+ if(g.kind==='ludo'&&lastChanged&&last&&last.tok!=null){
+  const hopId=`${last.by}-${last.tok}`;
+  box.querySelectorAll('.tok[data-id]').forEach(t=>{const pp=prevPos[t.dataset.id];if(t.dataset.id===hopId||!pp||(pp[0]===t.style.left&&pp[1]===t.style.top))return;
+   const fin=[t.style.left,t.style.top];t.style.transition='none';t.style.left=pp[0];t.style.top=pp[1];void t.offsetWidth;t.style.transition='left .6s cubic-bezier(.5,-0.4,.5,1.4),top .6s cubic-bezier(.5,-0.4,.5,1.4)';t.style.left=fin[0];t.style.top=fin[1];setTimeout(()=>{t.style.transition=''},700)});
+  ludoHop(box,last);
+ }
+ // sounds + popups
+ if(fresh){
+  if(prev.status==='active'&&!active){
+   if(g.status==='won'&&g.winner===me){snd('win');buzz([30,60,30,60,60]);confetti(B.el);fxPop(B.el,'🏆 You won!','gold')}
+   else if(g.status==='won'){snd('lose');fxPop(B.el,`${pn} won 😅`,'dark')}
+   else{snd('turn');fxPop(B.el,'🤝 Draw!')}
+  }else if(g.kind==='ludo'&&lastChanged&&last){
+   const mine=last.by===me;
+   if(last.cap){setTimeout(()=>{snd('cap');buzz([20,40,20]);fxPop(B.el,mine?'💥 Captured!':'😱 Got captured!',mine?'gold':'dark')},Math.max(0,(last.to-Math.max(last.from,0))*140))}
+   else if(last.tok!=null&&last.to===56){setTimeout(()=>{snd('home');fxPop(B.el,'🏠 Home!','gold')},(last.to-last.from)*140)}
+   else if(last.pass){snd('tap');fxPop(B.el,`${mine?'You':pn} rolled ${last.roll} · no move 😕`,'dark')}
+   else if(last.tok==null&&last.roll===6){snd('six');fxPop(B.el,mine?'🎲 SIX! Lucky!':`${pn} rolled a 6 😬`,'gold')}
+   else if(last.tok==null&&!mine)snd('dice');
+   else if(myTurn&&prev.turn!==g.turn)setTimeout(()=>snd('turn'),300);
+  }else if(lastChanged&&last&&last.by!==me){snd('move');if(myTurn)setTimeout(()=>snd('turn'),250)}
+ }
+ B.prev={status:g.status,turn:g.turn,last:JSON.stringify(last||null)};
 }
 
 /* ---------------- coming soon: video, Plus, coins ---------------- */
