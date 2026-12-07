@@ -581,6 +581,37 @@ nav.bn button{font-size:10.5px}
 .bub.them .ginv{background:var(--grad);color:#fff}
 </style>
 <style>
+/* v3: super like, likes you, presence, seen, icebreakers */
+.actions{gap:12px}
+.act.star{color:#fff;background:linear-gradient(135deg,#38bdf8,#6366f1);box-shadow:0 10px 22px rgba(99,102,241,.35)}
+.act.star .ic{width:22px;height:22px}
+.st-super{left:50%;top:auto;bottom:38%;transform:translateX(-50%) rotate(-6deg);color:#4f7cff;border-color:#4f7cff;background:rgba(255,255,255,.75)}
+.chipc.sup{color:#fff;background:linear-gradient(135deg,#38bdf8,#6366f1)}
+.likerow{display:flex;gap:10px;overflow-x:auto;padding:0 16px 12px;scrollbar-width:none}
+.likerow::-webkit-scrollbar{display:none}
+.lkc{position:relative;flex:none;width:112px;aspect-ratio:3/4;border-radius:20px;overflow:hidden;box-shadow:var(--sh);text-align:left}
+.lkc .pic{position:absolute;inset:0}
+.lkc b{position:absolute;left:0;right:0;bottom:0;padding:24px 9px 9px;color:#fff;font-size:13.5px;font-weight:800;background:linear-gradient(transparent,rgba(25,8,20,.8));white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lkc .sup{position:absolute;top:7px;right:7px;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(135deg,#38bdf8,#6366f1);font-size:14px;box-shadow:0 4px 10px rgba(99,102,241,.4)}
+.likesup{display:flex;align-items:center;gap:12px;margin:6px 16px 10px;padding:14px;border-radius:22px;background:linear-gradient(135deg,#fff0f5,#fff7ec);border:1.5px solid #ffd6e2;width:calc(100% - 32px);text-align:left}
+.likesup .blurs{display:flex;flex:none}
+.likesup .blurs i{width:44px;height:44px;border-radius:50%;border:3px solid #fff;margin-left:-16px;filter:blur(1.5px);box-shadow:0 4px 10px rgba(0,0,0,.12)}
+.likesup .blurs i:first-child{margin-left:0}
+.likesup .l{flex:1;min-width:0}.likesup b{display:block;font-size:15.5px;font-weight:850}.likesup small{color:var(--mut);font-size:12.5px;font-weight:600}
+.avw{position:relative;flex-shrink:0;display:block}
+.odot{position:absolute;right:1px;bottom:2px;width:14px;height:14px;border-radius:50%;background:#22c55e;border:2.5px solid #fff}
+.ch .t small.off{color:var(--mut)}
+.ch .t small.typ{color:var(--p1);font-style:italic}
+.bub .tk{margin-left:5px;letter-spacing:-3px;font-weight:800}
+.bub .tk.sn{color:#bff3ff;opacity:1}
+.seenl{align-self:flex-end;font-size:11px;color:var(--mut);font-weight:700;margin:-2px 4px 2px}
+.ice{display:flex;flex-direction:column;align-items:flex-end;gap:6px;margin-top:10px}
+.ice small{font-size:12px;color:var(--mut);font-weight:750;align-self:center;margin-bottom:2px}
+.ice button{max-width:85%;text-align:left;background:#fff;border:1.5px dashed #ffb3c6;color:var(--ink);padding:9px 13px;border-radius:18px 18px 6px 18px;font-size:14px;font-weight:600;line-height:1.35}
+.ice button:active{background:#fff0f4}
+.gb.gty{font-style:italic;color:var(--mut);background:none;padding-left:4px}
+</style>
+<style>
 /* polish v2: auth, photos, motion */
 .welcome .btn{min-height:56px;font-size:16.5px}
 .gbtn{background:#fff!important;color:#1f1f1f!important;box-shadow:0 12px 26px rgba(110,10,45,.22)!important}
@@ -679,6 +710,7 @@ const I={
  refresh:sv('<path d="M20 11a8 8 0 00-14.7-4.3L4 8M4 4v4h4M4 13a8 8 0 0014.7 4.3L20 16M20 20v-4h-4"/>'),
  trash:sv('<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>'),
  unlink:sv('<path d="M9 15l6-6M7.5 11.5L5.6 13.4a3.5 3.5 0 005 5l1.9-1.9M16.5 12.5l1.9-1.9a3.5 3.5 0 00-5-5l-1.9 1.9M4 4l16 16"/>'),
+ star:sv('<path class="fh" d="M12 2.6l2.9 5.9 6.4.9-4.7 4.5 1.1 6.4L12 17.3l-5.7 3 1.1-6.4-4.7-4.5 6.4-.9z"/>'),
  spark:sv('<path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/>'),
  lock:sv('<rect x="5" y="11" width="14" height="10" rx="2.5"/><path d="M8 11V8a4 4 0 018 0v3"/>'),
  check:sv('<circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.7 2.5L16 9.5"/>'),
@@ -1014,7 +1046,7 @@ function renderPhotos(root){
   box.appendChild(el);
  }
 }
-function readImg(file){return new Promise((res,rej)=>{const fr=new FileReader();fr.onload=()=>{const im=new Image();im.onload=()=>{const m=1080,sc=Math.min(1,m/Math.max(im.width,im.height));const c=document.createElement('canvas');c.width=Math.round(im.width*sc);c.height=Math.round(im.height*sc);c.getContext('2d').drawImage(im,0,0,c.width,c.height);res(c.toDataURL('image/jpeg',.82))};im.onerror=rej;im.src=fr.result};fr.onerror=rej;fr.readAsDataURL(file)})}
+function readImg(file){return new Promise((res,rej)=>{const fr=new FileReader();fr.onload=()=>{const im=new Image();im.onload=()=>{const m=960,sc=Math.min(1,m/Math.max(im.width,im.height));const c=document.createElement('canvas');c.width=Math.round(im.width*sc);c.height=Math.round(im.height*sc);c.getContext('2d').drawImage(im,0,0,c.width,c.height);res(c.toDataURL('image/jpeg',.78))};im.onerror=rej;im.src=fr.result};fr.onerror=rej;fr.readAsDataURL(file)})}
 async function saveProfile(edit,root){
  const btn=$(edit?'#fsave':'#obn',root),err=$('#ferr',root);
  busy(btn,true,'Saving…');err.textContent='';
@@ -1060,7 +1092,8 @@ function showMain(){
  refreshStatus();pollChats();
  if(NATIVE.billing&&!S.restored){S.restored=true;restorePurchases(false)}
  pollGames();
- clearInterval(bgTimer);bgTimer=setInterval(()=>{if(!document.hidden){pollChats();pollGames()}},20000);
+ ping();
+ clearInterval(bgTimer);let bt=0;bgTimer=setInterval(()=>{if(!document.hidden){bt++;pollChats();pollGames();if(bt%2===0)ping()}},30000);
 }
 function setTab(t){tab=t;app.querySelectorAll('nav.bn button').forEach(b=>b.classList.toggle('on',b.dataset.tab===t));renderTab()}
 function renderTab(){
@@ -1069,6 +1102,10 @@ function renderTab(){
  v.scrollTop=0;
 }
 function updateBadge(){const b=$('#ubdg');if(!b)return;const n=S.unread;b.style.display=n?'grid':'none';b.textContent=n>9?'9+':n}
+function ping(){if(uid())rpc('ping').catch(()=>{})}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&S.me)ping()});
+function isOnline(t){return !!t&&Date.now()-new Date(t).getTime()<150000}
+function lastSeenTxt(t){if(!t)return '';const m=Math.floor((Date.now()-new Date(t).getTime())/60000);if(m<3)return 'Online';if(m<60)return `Active ${m}m ago`;const hh=Math.floor(m/60);if(hh<24)return `Active ${hh}h ago`;const d=Math.floor(hh/24);return d<2?'Active yesterday':d<7?`Active ${d} days ago`:''}
 async function refreshStatus(){try{const r=await rpc('chat_status');if(r&&r[0])S.status=r[0];const c=$('#cbal');if(c)c.textContent=S.status.coins}catch(e){}}
 async function pollChats(){try{S.chats=await rpc('my_chats')||[];S.unread=S.chats.reduce((s,c)=>s+(c.unread||0),0);updateBadge()}catch(e){}}
 
@@ -1108,6 +1145,7 @@ async function renderDiscover(v){
  <div class="actions">
   <button class="act sm undo" data-d="undo" aria-label="Undo">${I.undo}</button>
   <button class="act nope" data-d="pass" aria-label="Pass">${I.x}</button>
+  <button class="act sm star" data-d="super" aria-label="Super Like">${I.star}</button>
   <button class="act like" data-d="like" aria-label="Like">${I.heart}</button>
   <button class="act sm info" data-d="info" aria-label="View profile">${I.info}</button></div></div>`;
  v.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{const a=b.dataset.d;if(a==='undo')undo();else if(a==='info')topInfo();else btnDecide(a)});
@@ -1116,8 +1154,8 @@ async function renderDiscover(v){
   const depth=arr.length-1-i;
   const ph=(p.photos||[]).filter(safeUrl);
   const el=h(`<div class="card${depth?'':' enter'}" data-id="${esc(p.id)}">${pic(p,'cpic',1)}${ph.length>1?`<div class="pbars">${ph.map((_,k)=>`<i class="${k?'':'on'}"></i>`).join('')}</div>`:''}
-   <div class="ctop"><span></span>${p.common?`<span class="chipc">${I.heart}${p.common} common</span>`:''}</div>
-   <div class="st st-like">LIKE</div><div class="st st-nope">NOPE</div>
+   <div class="ctop">${p.super_me?'<span class="chipc sup">⭐ Super liked you</span>':'<span></span>'}${p.common?`<span class="chipc">${I.heart}${p.common} common</span>`:''}</div>
+   <div class="st st-like">LIKE</div><div class="st st-nope">NOPE</div><div class="st st-super">SUPER</div>
    <button class="cchb" aria-label="Chat">${I.chat}</button><button class="cvid" aria-label="Video call">${I.video}</button>
    <div class="cinfo"><h2>${esc(p.name)} <span>${p.age}</span></h2>
    ${p.job?`<div class="cjob">${I.brief}${esc(p.job)}</div>`:''}${p.bio?`<p class="cbio">${esc(p.bio)}</p>`:''}
@@ -1132,14 +1170,14 @@ async function renderDiscover(v){
 }
 function bindSwipe(card,p){
  let sx=0,sy=0,dx=0,dy=0,down=false;
- const like=card.querySelector('.st-like'),nope=card.querySelector('.st-nope');
+ const like=card.querySelector('.st-like'),nope=card.querySelector('.st-nope'),sup=card.querySelector('.st-super');
  card.addEventListener('pointerdown',e=>{if(e.target.closest('.cvid,.cchb'))return;down=true;sx=e.clientX;sy=e.clientY;dx=dy=0;try{card.setPointerCapture(e.pointerId)}catch(_){};card.style.transition='none'});
- card.addEventListener('pointermove',e=>{if(!down)return;dx=e.clientX-sx;dy=e.clientY-sy;card.style.transform=`translate(${dx}px,${dy}px) rotate(${dx/18}deg)`;like.style.opacity=Math.min(1,Math.max(0,dx/90));nope.style.opacity=Math.min(1,Math.max(0,-dx/90))});
+ card.addEventListener('pointermove',e=>{if(!down)return;dx=e.clientX-sx;dy=e.clientY-sy;card.style.transform=`translate(${dx}px,${dy}px) rotate(${dx/18}deg)`;const up=Math.abs(dx)<70?Math.min(1,Math.max(0,-dy/110)):0;sup.style.opacity=up;like.style.opacity=up?0:Math.min(1,Math.max(0,dx/90));nope.style.opacity=up?0:Math.min(1,Math.max(0,-dx/90))});
  let idx=0;const ph=(p.photos||[]).filter(safeUrl);
  const show=i=>{idx=(i+ph.length)%ph.length;card.querySelector('.cpic').style.backgroundImage=`url('${safeUrl(ph[idx])}')`;card.querySelectorAll('.pbars i').forEach((b,k)=>b.classList.toggle('on',k===idx))};
  const end=e=>{if(!down)return;down=false;card.style.transition='transform .3s ease';
-  if(dx>100)decide(p,'like',card);else if(dx<-100)decide(p,'pass',card);
-  else{card.style.transform='';like.style.opacity=nope.style.opacity=0;
+  if(dy<-130&&Math.abs(dx)<90)decide(p,'super',card);else if(dx>100)decide(p,'like',card);else if(dx<-100)decide(p,'pass',card);
+  else{card.style.transform='';like.style.opacity=nope.style.opacity=sup.style.opacity=0;
    if(Math.abs(dx)<6&&Math.abs(dy)<6){
     const r=card.getBoundingClientRect(),x=(e.clientX-r.left)/r.width,y=(e.clientY-r.top)/r.height;
     if(ph.length>1&&y<0.7&&x<0.35)show(idx-1);else if(ph.length>1&&y<0.7&&x>0.65)show(idx+1);else openDetail(p,true);
@@ -1151,17 +1189,19 @@ function btnDecide(a){const el=$('.card.front'),p=frontCard();if(el&&p)decide(p,
 function topInfo(){const p=frontCard();if(p)openDetail(p,true)}
 function decide(p,a,el){
  if(el.dataset.done)return;el.dataset.done=1;
- const dir=a==='like'?1:-1;
- el.querySelector(a==='like'?'.st-like':'.st-nope').style.opacity=1;
- el.style.transition='transform .35s ease';
- el.style.transform=`translate(${dir*(window.innerWidth+200)}px,-40px) rotate(${dir*25}deg)`;
- buzz(a==='like'?18:8);
+ const dir=a==='pass'?-1:1;
+ el.querySelector(a==='like'?'.st-like':a==='super'?'.st-super':'.st-nope').style.opacity=1;
+ el.style.transition='transform .4s ease';
+ el.style.transform=a==='super'?`translate(0,-${window.innerHeight+200}px) scale(.9)`:`translate(${dir*(window.innerWidth+200)}px,-40px) rotate(${dir*25}deg)`;
+ buzz(a==='super'?[15,40,25]:a==='like'?18:8);
  S.deck=S.deck.filter(c=>c.id!==p.id);
  const req=rpc('swipe',{p_target:p.id,p_action:a});
  setTimeout(()=>renderDiscover(),280);
  req.then(matched=>{
-  if(matched===true){makeMatch(p)}else{S.hist.push(p);if(S.hist.length>20)S.hist.shift()}
- }).catch(e=>{S.deck.unshift(p);toast(friendly(e));renderDiscover()});
+  if(matched===true){makeMatch(p)}else{S.hist.push(p);if(S.hist.length>20)S.hist.shift();if(a==='super')toast(`⭐ Super Like sent! ${p.name} will see you first`)}
+ }).catch(e=>{S.deck.unshift(p);renderDiscover();
+  if(/SUPER_LIMIT/.test(e.message)){if(S.status.plus_active)toast('You\'ve used today\'s Super Likes ⭐ More tomorrow!');else openPlus('Get 5 Super Likes every day ⭐')}
+  else toast(friendly(e))});
 }
 async function undo(){
  const p=S.hist.pop();
@@ -1182,7 +1222,7 @@ function makeMatch(p){
 }
 
 /* ---------------- detail / safety ---------------- */
-function openDetail(p,fromDeck){
+function openDetail(p,fromDeck,liker){
  if(!p)return;
  const mine=p.id===uid();
  const gp=(p.photos||[]).filter(safeUrl);
@@ -1194,11 +1234,13 @@ function openDetail(p,fromDeck){
   <div class="sec">About</div><p class="dbio">${esc(p.bio||'No bio yet.')}</p>
   <div class="sec">Interests</div><div class="chips">${(p.tags||[]).map(t=>`<span class="chip ${!mine&&S.me.tags.includes(t)?'cm':''}">${tagLbl(t)}</span>`).join('')||'<span class="dbio">—</span>'}</div>
   ${mine?'':`<div class="row" style="margin-top:22px"><button class="btn ghost" data-a="chat">${I.chat} Chat</button><button class="btn" data-a="call">${I.video} Video call</button></div>`}
+  ${liker?`<div class="row" style="margin-top:10px"><button class="btn ghost" data-a="lpass">${I.x} Pass</button><button class="btn" data-a="lback">${I.heart} Like back</button></div>`:''}
   ${fromDeck?`<div class="row" style="margin-top:10px"><button class="btn ghost" data-a="pass">${I.x} Pass</button><button class="btn ghost" data-a="like" style="color:var(--p1)">${I.heart} Like</button></div>`:''}
   ${mine?'':`<div class="links"><button data-a="block">${I.ban}Block</button><button class="red" data-a="report">${I.flag}Report</button></div>`}`);
  const gl=el.querySelector('.gal');if(gl)gl.addEventListener('scroll',()=>{const k=Math.round(gl.scrollLeft/gl.clientWidth);el.querySelectorAll('.gdots i').forEach((d,j)=>d.classList.toggle('on',j===k))},{passive:true});
  el.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a;
   if(a==='pass'||a==='like'){closeTop();btnDecide(a)}
+  if(a==='lpass'||a==='lback'){closeTop();likeBack(p,a==='lback'?'like':'pass')}
   if(a==='call'){closeTop();videoSoon(p)}
   if(a==='chat'){closeTop();chatGate(p)}
   if(a==='block')confirmBlock(p);
@@ -1237,13 +1279,23 @@ function openReport(p){
 /* ---------------- matches & chats ---------------- */
 async function renderMatches(v){
  v.innerHTML=loading('Loading matches…');
- let ms;try{ms=await rpc('my_matches')||[]}catch(e){if(tab==='matches'){v.innerHTML='';v.appendChild(errorState(e,()=>renderMatches(v)))}return}
+ let ms,lk;try{[ms,lk]=await Promise.all([rpc('my_matches'),rpc('likes_me_count').catch(()=>null),refreshStatus()]);ms=ms||[]}catch(e){if(tab==='matches'){v.innerHTML='';v.appendChild(errorState(e,()=>renderMatches(v)))}return}
  if(tab!=='matches')return;
  S.matches=ms;
- if(!ms.length){v.innerHTML=emptyState(I.heartO,'No matches yet','Like profiles in Discover. When the like is mutual, your match shows up here.','<button class="btn sm" style="margin-top:12px" data-go="d">Go to Discover</button>');v.querySelector('[data-go]').onclick=()=>setTab('discover');return}
- v.innerHTML=`<div class="sec-h"><h2>Matches</h2><span>${ms.length} match${ms.length>1?'es':''}</span></div>
+ const lc=(lk&&lk[0])||{total:0,supers:0};let likes='';S.likes=[];
+ if(lc.total&&S.status.plus_active){try{S.likes=await rpc('likes_me')||[]}catch(e){}if(tab!=='matches')return}
+ if(S.likes.length)likes=`<div class="sec-h"><h2 style="font-size:17px">Likes you 💘</h2><span>${S.likes.length}</span></div><div class="likerow">${S.likes.map((p,i)=>`<button class="lkc" data-l="${i}">${pic(p,'',1)}${p.super_me?'<span class="sup">⭐</span>':''}<b>${esc(p.name)}, ${p.age}</b></button>`).join('')}</div>`;
+ else if(lc.total)likes=`<button class="likesup" data-go="plus"><span class="blurs">${[0,1,2].slice(0,Math.min(3,lc.total)).map(i=>`<i style="background:linear-gradient(150deg,${GR[(i*3+1)%GR.length][0]},${GR[(i*3+1)%GR.length][1]})"></i>`).join('')}</span><span class="l"><b>${lc.total} ${lc.total>1?'people like':'person likes'} you 💘</b><small>${lc.supers?`${lc.supers} Super Like${lc.supers>1?'s':''} ⭐ · `:''}See who with Milan Plus</small></span>${I.chev}</button>`;
+ const wire=()=>{v.querySelectorAll('[data-l]').forEach(b=>b.onclick=()=>openDetail(S.likes[+b.dataset.l],false,true));const lp=v.querySelector('.likesup');if(lp)lp.onclick=()=>openPlus('See everyone who likes you')};
+ if(!ms.length){v.innerHTML=likes+emptyState(I.heartO,'No matches yet','Like profiles in Discover. When the like is mutual, your match shows up here.','<button class="btn sm" style="margin-top:12px" data-go="d">Go to Discover</button>');v.querySelector('[data-go=d]').onclick=()=>setTab('discover');wire();return}
+ v.innerHTML=`${likes}<div class="sec-h"><h2>Matches</h2><span>${ms.length} match${ms.length>1?'es':''}</span></div>
  <div class="grid">${ms.map((p,i)=>`<button class="mcard" data-i="${i}">${pic(p,'',1)}${p.has_chat?'':'<span class="nw">NEW</span>'}<div class="nm"><b>${esc(p.name)}, ${p.age}</b><small>${p.common?`${p.common} common interest${p.common>1?'s':''}`:esc(p.job)}</small></div></button>`).join('')}</div>`;
  v.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>chatGate({...ms[+b.dataset.i],is_match:true}));
+ wire();
+}
+async function likeBack(p,a){
+ try{const m=await rpc('swipe',{p_target:p.id,p_action:a});S.deck=S.deck.filter(c=>c.id!==p.id);if(m===true)makeMatch(p);else if(a==='pass')toast(`${p.name} removed`);if(tab==='matches')renderTab()}
+ catch(e){toast(/SUPER_LIMIT/.test(e.message)?'No Super Likes left today':friendly(e))}
 }
 async function renderChats(v){
  v.innerHTML=loading('Loading chats…');
@@ -1259,7 +1311,7 @@ async function renderChats(v){
  v.innerHTML=`${lock}${fresh.length?`<div class="sec-h"><h2 style="font-size:17px">New matches</h2></div><div class="newrow">${fresh.map((p,i)=>`<button data-f="${i}"><span class="ringav">${pic(p,'av')}</span>${esc(p.name)}</button>`).join('')}</div>`:''}
  <div class="sec-h"><h2>Messages</h2></div>
  ${S.chats.length?`<div class="clist">${S.chats.map((c,i)=>{const u=c.unread||0;const last=c.last_body?`${c.last_sender===uid()?'You: ':''}${esc(c.last_body)}`:'Say hi 👋';
-  return `<button class="li" data-c="${i}">${pic(c,'av')}<div class="t"><b>${esc(c.name)}</b><small class="${u?'unr':''}">${last}</small></div><div class="meta"><time>${tm(c.last_at)}</time>${u?`<span class="dot">${u}</span>`:''}</div></button>`}).join('')}</div>`:'<p class="hint">Tap a match above to send the first message 👋</p>'}`;
+  return `<button class="li" data-c="${i}"><span class="avw">${pic(c,'av')}${isOnline(c.last_seen)?'<i class="odot"></i>':''}</span><div class="t"><b>${esc(c.name)}</b><small class="${u?'unr':''}">${last}</small></div><div class="meta"><time>${tm(c.last_at)}</time>${u?`<span class="dot">${u}</span>`:''}</div></button>`}).join('')}</div>`:'<p class="hint">Tap a match above to send the first message 👋</p>'}`;
  v.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>chatGate({...fresh[+b.dataset.f],is_match:true}));
  v.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{const c=S.chats[+b.dataset.c];openChat({cid:c.conversation_id,id:c.id,name:c.name,age:c.age,photos:c.photos,is_match:c.is_match})});
  const lb=v.querySelector('[data-go=plus]');if(lb)lb.onclick=()=>openPlus();
@@ -1304,14 +1356,19 @@ function openChat(c){
   if(a==='unmatch'){try{await rpc('unmatch',{p_other:c.id});closeTop();toast('Unmatched')}catch(ex){toast(friendly(ex))}}
  });
  el.querySelector('#cf').addEventListener('submit',e=>{e.preventDefault();const i=el.querySelector('#cin');sendMsg(i.value);i.value='';i.focus()});
+ el.querySelector('#cin').addEventListener('input',e=>{const o=chatOpen;if(o&&e.target.value.trim()&&Date.now()-(o.tSent||0)>4000){o.tSent=Date.now();rpc('set_typing',{p_conv:o.cid}).catch(()=>{})}});
  fetchMsgs(true);
  clearInterval(chatTimer);chatTimer=setInterval(()=>{if(!document.hidden)fetchMsgs(false)},3000);
 }
 async function fetchMsgs(first){
- const c=chatOpen;if(!c)return;
+ const c=chatOpen;if(!c||c.loading)return;
+ c.loading=true;
  try{
-  const rows=await db.get('messages',`conversation_id=eq.${c.cid}&id=gt.${c.lastId}&select=id,sender,body,created_at&order=id.asc&limit=200`)||[];
+  const r=await rpc('chat_poll',{p_conv:c.cid,p_after:c.lastId})||{};
   if(chatOpen!==c)return;
+  const rows=r.m||[];
+  const st=`${r.read}|${r.seen}|${r.typing}`,stCh=st!==c.st;c.st=st;c.read=r.read;c.seen=r.seen;c.typing=!!r.typing;
+  chatHead();
   const known=new Set(c.msgs.map(m=>m.id));
   const add=rows.filter(r=>!known.has(r.id));
   if(add.length){
@@ -1319,13 +1376,29 @@ async function fetchMsgs(first){
    c.msgs.push(...add);
   }
   if(rows.length)c.lastId=Math.max(c.lastId,...rows.map(r=>r.id));
-  if(first||add.length){renderMsgs();if(add.some(r=>r.sender!==uid())||first)rpc('mark_read',{p_conv:c.cid}).catch(()=>{})}
+  if(!first&&add.some(r=>r.sender!==uid()))buzz(10);
+  if(first||add.length||stCh)renderMsgs();
  }catch(e){if(first){const box=$('#msgs');if(box)box.innerHTML=`<p class="hint">${esc(friendly(e))}</p>`}}
+ finally{c.loading=false}
 }
+function chatHead(){
+ const c=chatOpen,el=$('#ctyp');if(!c||!el)return;
+ const t=c.typing?'typing…':lastSeenTxt(c.seen);
+ el.textContent=t||(c.is_match?'Match':'');
+ el.className=c.typing?'typ':isOnline(c.seen)?'onl':'off';
+}
+const ICE=['If you could teleport anywhere right now, where would you go? ✈️','Chai or coffee? This decides everything ☕','What\'s the best thing that happened to you this week?','What\'s your go-to song these days? 🎵','Mountains or beach for a weekend trip? 🏔️🏖️','What\'s a food you could eat every single day?','What do you do when you have a free Sunday?','What\'s one thing that always makes you laugh? 😄','Which movie can you watch again and again? 🎬','Street food or fancy restaurant? 🍜','Are you a morning person or a night owl? 🌙','What\'s on your bucket list this year?'];
 function renderMsgs(){
  const box=$('#msgs'),c=chatOpen;if(!box||!c)return;
+ const rd=c.read?new Date(c.read).getTime():0;
+ let lastSeenIdx=-1;c.msgs.forEach((m,i)=>{if(m.sender===uid()&&!m.pending&&!m.failed&&new Date(m.created_at).getTime()<=rd)lastSeenIdx=i});
+ if(!c.ice){const a=[...ICE];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}c.ice=a.slice(0,3)}
+ const noMine=!c.msgs.some(m=>m.sender===uid()&&!/Open the Games tab/.test(m.body));
  box.innerHTML=`<div class="mhead"><span class="ringav">${pic(c,'av')}</span><b>${c.is_match?`You matched with ${esc(c.name)}`:`Start chatting with ${esc(c.name)}`}</b>Say hi and be kind 👋</div>`+
-  c.msgs.map(m=>`<div class="bub ${m.sender===uid()?'me':'them'}${m.pending?' pend':''}${m.failed?' fail':''}">${esc(m.body)}${/Open the Games tab/.test(m.body)&&!m.pending?'<button class="ginv">▶ Play now</button>':''}<time>${m.failed?'Not sent · tap to retry':m.pending?'Sending…':tm(m.created_at)}</time></div>`).join('');
+  c.msgs.map((m,i)=>`<div class="bub ${m.sender===uid()?'me':'them'}${m.pending?' pend':''}${m.failed?' fail':''}">${esc(m.body)}${/Open the Games tab/.test(m.body)&&!m.pending?'<button class="ginv">▶ Play now</button>':''}<time>${m.failed?'Not sent · tap to retry':m.pending?'Sending…':tm(m.created_at)}${m.sender===uid()&&!m.pending&&!m.failed?`<span class="tk${new Date(m.created_at).getTime()<=rd?' sn':''}">${new Date(m.created_at).getTime()<=rd?'✓✓':'✓'}</span>`:''}</time></div>${i===lastSeenIdx?'<div class="seenl">Seen</div>':''}`).join('')+
+  (c.typing?'<div class="typing"><i></i><i></i><i></i></div>':'')+
+  (noMine&&c.msgs.length<6?`<div class="ice"><small>💡 Break the ice</small>${c.ice.map((q,k)=>`<button data-ice="${k}">${esc(q)}</button>`).join('')}</div>`:'');
+ box.querySelectorAll('[data-ice]').forEach(b=>b.onclick=()=>sendMsg(c.ice[+b.dataset.ice]));
  box.querySelectorAll('.ginv').forEach(b=>b.onclick=e=>{e.stopPropagation();openLatestGame(c.id)});
  box.querySelectorAll('.bub.fail').forEach(b=>b.onclick=()=>{const i=[...box.querySelectorAll('.bub')].indexOf(b);const m=c.msgs[i];if(m){c.msgs.splice(i,1);sendMsg(m.body)}});
  box.scrollTop=box.scrollHeight;
@@ -1402,18 +1475,19 @@ function mountDock(el,partner){
  d.querySelector('#ghist').onclick=e=>{if(!d.classList.contains('open'))tog()};
  d.querySelectorAll('[data-re]').forEach(b=>b.onclick=()=>dockSend(b.dataset.re));
  d.querySelector('#gcf').addEventListener('submit',e=>{e.preventDefault();const i=d.querySelector('#gcin');dockSend(i.value);i.value=''});
+ d.querySelector('#gcin').addEventListener('input',e=>{if(G.cid&&e.target.value.trim()&&Date.now()-(G.tSent||0)>4000){G.tSent=Date.now();rpc('set_typing',{p_conv:G.cid}).catch(()=>{})}});
 }
-function dockSetCid(cid){const G=GC;if(!G||!cid||G.cid===cid)return;G.cid=cid;dockFetch();clearInterval(G.timer);G.timer=setInterval(()=>{if(!document.hidden)dockFetch()},2500)}
+function dockSetCid(cid){const G=GC;if(!G||!cid||G.cid===cid)return;G.cid=cid;dockFetch();clearInterval(G.timer);G.timer=setInterval(()=>{if(!document.hidden)dockFetch()},3000)}
 function stopDock(){if(GC){clearInterval(GC.timer);GC=null}}
 async function dockFetch(){
  const G=GC;if(!G||!G.cid||G.loading)return;
  G.loading=true;
  try{
-  const q=G.first?`conversation_id=eq.${G.cid}&select=id,sender,body,created_at&order=id.desc&limit=30`:`conversation_id=eq.${G.cid}&id=gt.${G.lastId}&select=id,sender,body,created_at&order=id.asc&limit=50`;
-  let rows=await db.get('messages',q)||[];
+  const r=await rpc('chat_poll',{p_conv:G.cid,p_after:G.lastId})||{};
   if(GC!==G)return;
+  const rows=r.m||[];
   const wasFirst=G.first;G.first=false;
-  if(wasFirst)rows=rows.reverse();
+  const ty=!!r.typing,tyCh=ty!==G.typing;G.typing=ty;
   const known=new Set(G.msgs.map(m=>m.id));
   const add=rows.filter(r=>!known.has(r.id));
   if(rows.length)G.lastId=Math.max(G.lastId,...rows.map(r=>r.id));
@@ -1422,9 +1496,8 @@ async function dockFetch(){
    G.msgs.push(...add);if(G.msgs.length>80)G.msgs=G.msgs.slice(-80);
    const inc=add.filter(r=>r.sender!==uid());
    if(!wasFirst&&inc.length){snd('msg');buzz(15);inc.forEach(r=>{if(isReact(r.body))emojiBurst(G.el,r.body.trim())})}
-   if(inc.length)rpc('mark_read',{p_conv:G.cid}).catch(()=>{});
   }
-  if(wasFirst||add.length)renderDock();
+  if(wasFirst||add.length||tyCh)renderDock();
  }catch(e){}
  finally{G.loading=false}
 }
@@ -1433,7 +1506,7 @@ function renderDock(){
  const open=d.classList.contains('open');
  const all=G.msgs.filter(m=>!/Open the Games tab/.test(m.body));
  const list=open?all:all.slice(-2);
- box.innerHTML=list.length?list.map(m=>`<div class="gb ${m.sender===uid()?'me':'them'}${m.pending?' pend':''}${m.failed?' fail':''}${isReact(m.body)?' big':''}">${esc(m.body)}</div>`).join(''):`<p class="gph">Say something to ${esc(G.partner.name||'them')} 💬</p>`;
+ box.innerHTML=list.length?list.map(m=>`<div class="gb ${m.sender===uid()?'me':'them'}${m.pending?' pend':''}${m.failed?' fail':''}${isReact(m.body)?' big':''}">${esc(m.body)}</div>`).join('')+(G.typing?`<div class="gb them gty">${esc(G.partner.name||'')} is typing…</div>`:''):(G.typing?`<div class="gb them gty">${esc(G.partner.name||'')} is typing…</div>`:`<p class="gph">Say something to ${esc(G.partner.name||'them')} 💬</p>`);
  box.scrollTop=box.scrollHeight;
 }
 async function dockSend(text){
@@ -1555,12 +1628,13 @@ async function openGame(gid){
  el.querySelector('#gbody').addEventListener('click',e=>{const b=e.target.closest('[data-ans]');if(b)answerGame(+b.dataset.i,b.dataset.ans,b)});
  el.querySelector('#gbody').addEventListener('submit',e=>{e.preventDefault();const f=e.target;const v=f.querySelector('textarea').value.trim();if(!v)return toast('Write an answer first');answerGame(+f.dataset.i,v,f.querySelector('button'))});
  await refreshGame();
- clearInterval(gameTimer);gameTimer=setInterval(()=>{if(!document.hidden)refreshGame()},4000);
+ clearInterval(gameTimer);gameTimer=setInterval(()=>{const G=gameOpen;if(document.hidden||!G)return;if(G.prevKey&&G.prevKey.endsWith('|true'))return;refreshGame()},4000);
 }
 async function refreshGame(){
  const G=gameOpen;if(!G)return;
  try{
-  const [ans]=await Promise.all([db.get('game_answers',`game_id=eq.${G.row.id}&select=user_id,idx,answer`),pollGames()]);
+  const [ans,gs]=await Promise.all([db.get('game_answers',`game_id=eq.${G.row.id}&select=user_id,idx,answer`),rpc('my_games')]);
+  if(gs)S.games=gs;
   if(gameOpen!==G)return;
   const before=JSON.stringify(G.answers.map(a=>a.user_id+a.idx).sort());
   G.answers=ans||[];const nr=(S.games||[]).find(r=>r.id===G.row.id);if(nr)G.row=nr;
@@ -1646,7 +1720,8 @@ async function openBoard(gid){
  mountDock(el,{id:pre.partner_id,name:pname,photos:pre.partner_photos});
  el.querySelector('#bbody').addEventListener('click',e=>{const b=e.target.closest('[data-mv]');if(b)boardMove(JSON.parse(b.dataset.mv))});
  await refreshBoard();
- clearInterval(boardTimer);boardTimer=setInterval(()=>{if(!document.hidden&&boardOpen&&!boardOpen.busy)refreshBoard()},2000);
+ // DB bachat: partner ki baari me 2s, apni baari me 6s, game khatam ho to band
+ clearInterval(boardTimer);boardTimer=setInterval(()=>{const B=boardOpen;if(document.hidden||!B||B.busy)return;const g=B.g;B.tick=(B.tick||0)+1;if(g&&g.status!=='active')return;if(g&&g.turn===g.players.indexOf(uid())&&B.tick%3)return;refreshBoard()},2000);
 }
 async function refreshBoard(){
  const B=boardOpen;if(!B)return;
@@ -1797,7 +1872,7 @@ async function openPlus(why){
  const on=S.status.plus_active,pid=CFG.plus_product_id||'milan_plus_monthly';
  let until='';if(on){try{const r=await db.get('entitlements',`user_id=eq.${uid()}&select=plus_until`);if(r&&r[0]&&r[0].plus_until)until=new Date(r[0].plus_until).toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'})}catch(e){}}
  const el=sheet(`<div class="plushead"><small>MILAN PLUS</small><h3>${on?'You\'re a Plus member 🎉':why?esc(why):'Unlock unlimited chat'}</h3><div class="pr" id="pprice">${esc(CFG.plus_price_label||'₹39 / month').replace(/\/\s*month/,'<span>/ month</span>')}</div></div>
-  <ul class="perks"><li>${I.check}Chat with anyone, no limits</li><li>${I.check}Message any profile straight from Discover</li><li>${I.check}Unlimited messages with all your matches</li><li>${I.check}Plus badge on your profile</li></ul>
+  <ul class="perks"><li>${I.check}Chat with anyone, no limits</li><li>${I.check}Message any profile straight from Discover</li><li>${I.check}Unlimited messages with all your matches</li><li>${I.check}See who likes you 💘</li><li>${I.check}5 Super Likes every day ⭐</li><li>${I.check}Plus badge on your profile</li></ul>
   ${on?`<div class="demo-note okn">${I.check}<span>Active${until?` · renews or ends on <b>${until}</b>`:''}</span></div>
    <button class="btn" data-x>Done</button><button class="wlink dark" id="pman">Manage or cancel on Google Play</button>`
   :`<button class="btn" id="pbuy">${I.spark} Subscribe</button>
