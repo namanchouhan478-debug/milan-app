@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
 <meta name="theme-color" content="#f7f2f5">
-<title>Milan – Dating App (Demo)</title>
+<title>Crushy – Dating App</title>
 <style>
 /* VOICE warm, friendly, Indian small-city dating app · IDEA a stack of profile cards you flip through ·
    PICTURE the card itself, big and full-bleed · COLOUR rose→peach gradient on soft blush, plum ink · TYPE system sans, heavy tight headings
@@ -582,6 +582,8 @@ nav.bn button{font-size:10.5px}
 </style>
 <style>
 /* v3: super like, likes you, presence, seen, icebreakers */
+.tlogo{width:38px;height:38px;border-radius:11px;box-shadow:0 6px 14px rgba(60,0,60,.25);flex-shrink:0}
+.wlimg{width:46px;height:46px;border-radius:14px;box-shadow:0 8px 18px rgba(60,0,60,.3)}
 .actions{gap:12px}
 .act.star{color:#fff;background:linear-gradient(135deg,#38bdf8,#6366f1);box-shadow:0 10px 22px rgba(99,102,241,.35)}
 .act.star .ic{width:22px;height:22px}
@@ -678,6 +680,7 @@ nav.bn button:active{transform:scale(.92)}
 /* =====================================================================
    MILAN · real backend (Supabase: auth + database + storage)
    ===================================================================== */
+const LOGO='data:image/webp;base64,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';
 const SB_URL=(window.MILAN_SB_URL||'https://mnbgriesmwqtzsiuugcq.supabase.co').replace(/\/$/,'');
 const SB_KEY=window.MILAN_SB_KEY||'sb_publishable_iHJUcEx24CDHIHdh0nh8CA_fTwsx2-f';
 const SESS_KEY='milan_session_v1',PREF_KEY='milan_prefs_v1';
@@ -887,7 +890,7 @@ function showWelcome(){
  obStep=0;
  const demo=[{id:'w1',photos:[]},{id:'w2',photos:[]},{id:'w3',photos:[]}];
  app.innerHTML=`<div class="welcome">
-  <div class="wlogo"><div class="mark">${I.heart}</div>milan</div>
+  <div class="wlogo"><img class="wlimg" src="${LOGO}" alt="">crushy</div>
   <div class="wart"><div class="wstack"><div class="wcard">${pic(demo[0],'',1)}</div><div class="wcard">${pic(demo[1],'',1)}</div><div class="wcard">${pic(demo[2],'',1)}</div><div class="wheart">${I.heart}</div></div></div>
   <h1>Where hearts meet.</h1>
   <p class="tl">Real people. Real conversations. Find your match today.</p>
@@ -898,7 +901,7 @@ function showWelcome(){
  $('#ee').onclick=showEmail;
 }
 async function googleLogin(btn){
- if(!NATIVE.google)return toast('Google login works in the Milan Android app. Use email here.');
+ if(!NATIVE.google)return toast('Google login works in the Crushy Android app. Use email here.');
  if(!CFG.google_web_client_id)await loadConfig();
  if(!CFG.google_web_client_id)return toast('Google login is being set up. Please use email for now.');
  const nonce=nonceHex();
@@ -1077,7 +1080,7 @@ function showEdit(){
 function showMain(){
  obStep=0;
  app.innerHTML=`
- <header class="top"><div class="mark">${I.heart}</div><span class="word">milan</span><div class="sp"></div><button class="coin" data-go="wallet" aria-label="Coins">${I.coin}<span id="cbal">${S.status.coins}</span></button><button class="ib" data-go="filters" aria-label="Filters">${I.sliders}</button></header>
+ <header class="top"><img class="tlogo" src="${LOGO}" alt=""><span class="word">crushy</span><div class="sp"></div><button class="coin" data-go="wallet" aria-label="Coins">${I.coin}<span id="cbal">${S.status.coins}</span></button><button class="ib" data-go="filters" aria-label="Filters">${I.sliders}</button></header>
  <main id="view"></main>
  <nav class="bn">
   <button data-tab="discover">${I.flame}Discover</button>
@@ -1271,7 +1274,7 @@ function openReport(p){
   try{
    await db.insert('reports',{reported:p.id,reason:REASONS[r.value],note:el.querySelector('#rnote').value.trim()});
    if(el.querySelector('#rblk').checked)await doBlock(p.id);else closeTop();
-   toast('Report sent. Thank you for keeping Milan safe.');
+   toast('Report sent. Thank you for keeping Crushy safe.');
   }catch(e){busy(btn,false);toast(friendly(e))}
  };
 }
@@ -1285,7 +1288,7 @@ async function renderMatches(v){
  const lc=(lk&&lk[0])||{total:0,supers:0};let likes='';S.likes=[];
  if(lc.total&&S.status.plus_active){try{S.likes=await rpc('likes_me')||[]}catch(e){}if(tab!=='matches')return}
  if(S.likes.length)likes=`<div class="sec-h"><h2 style="font-size:17px">Likes you 💘</h2><span>${S.likes.length}</span></div><div class="likerow">${S.likes.map((p,i)=>`<button class="lkc" data-l="${i}">${pic(p,'',1)}${p.super_me?'<span class="sup">⭐</span>':''}<b>${esc(p.name)}, ${p.age}</b></button>`).join('')}</div>`;
- else if(lc.total)likes=`<button class="likesup" data-go="plus"><span class="blurs">${[0,1,2].slice(0,Math.min(3,lc.total)).map(i=>`<i style="background:linear-gradient(150deg,${GR[(i*3+1)%GR.length][0]},${GR[(i*3+1)%GR.length][1]})"></i>`).join('')}</span><span class="l"><b>${lc.total} ${lc.total>1?'people like':'person likes'} you 💘</b><small>${lc.supers?`${lc.supers} Super Like${lc.supers>1?'s':''} ⭐ · `:''}See who with Milan Plus</small></span>${I.chev}</button>`;
+ else if(lc.total)likes=`<button class="likesup" data-go="plus"><span class="blurs">${[0,1,2].slice(0,Math.min(3,lc.total)).map(i=>`<i style="background:linear-gradient(150deg,${GR[(i*3+1)%GR.length][0]},${GR[(i*3+1)%GR.length][1]})"></i>`).join('')}</span><span class="l"><b>${lc.total} ${lc.total>1?'people like':'person likes'} you 💘</b><small>${lc.supers?`${lc.supers} Super Like${lc.supers>1?'s':''} ⭐ · `:''}See who with Crushy Plus</small></span>${I.chev}</button>`;
  const wire=()=>{v.querySelectorAll('[data-l]').forEach(b=>b.onclick=()=>openDetail(S.likes[+b.dataset.l],false,true));const lp=v.querySelector('.likesup');if(lp)lp.onclick=()=>openPlus('See everyone who likes you')};
  if(!ms.length){v.innerHTML=likes+emptyState(I.heartO,'No matches yet','Like profiles in Discover. When the like is mutual, your match shows up here.','<button class="btn sm" style="margin-top:12px" data-go="d">Go to Discover</button>');v.querySelector('[data-go=d]').onclick=()=>setTab('discover');wire();return}
  v.innerHTML=`${likes}<div class="sec-h"><h2>Matches</h2><span>${ms.length} match${ms.length>1?'es':''}</span></div>
@@ -1306,7 +1309,7 @@ async function renderChats(v){
  const chatIds=new Set(S.chats.map(c=>c.id));
  const fresh=ms.filter(m=>!chatIds.has(m.id));
  const st=S.status;
- const lock=st.plus_active?'':`<button class="lockbar" data-go="plus"><span class="tile">${I.lock}</span><span class="l"><b>${st.free_left?`${st.free_left} free chat${st.free_left>1?'s':''} left`:'Free chats used up'}</b><small>Unlimited chat: Milan Plus ₹${PLUS_PRICE}/month</small></span>${I.chev}</button>`;
+ const lock=st.plus_active?'':`<button class="lockbar" data-go="plus"><span class="tile">${I.lock}</span><span class="l"><b>${st.free_left?`${st.free_left} free chat${st.free_left>1?'s':''} left`:'Free chats used up'}</b><small>Unlimited chat: Crushy Plus ₹${PLUS_PRICE}/month</small></span>${I.chev}</button>`;
  if(!S.chats.length&&!fresh.length){v.innerHTML=lock+emptyState(I.chat,'No chats yet','Start a chat from the chat button on any profile, or wait for a match.');const lb=v.querySelector('[data-go=plus]');if(lb)lb.onclick=()=>openPlus();return}
  v.innerHTML=`${lock}${fresh.length?`<div class="sec-h"><h2 style="font-size:17px">New matches</h2></div><div class="newrow">${fresh.map((p,i)=>`<button data-f="${i}"><span class="ringav">${pic(p,'av')}</span>${esc(p.name)}</button>`).join('')}</div>`:''}
  <div class="sec-h"><h2>Messages</h2></div>
@@ -1557,7 +1560,7 @@ function pickQs(kind){const g=GAMES[kind],idx=[...g.qs.keys()];for(let i=idx.len
 function gStatus(r){const n=(r.questions||[]).length;if(r.mine<n)return {k:'turn',t:'Your turn',cls:'turn'};if(r.theirs<n)return {k:'wait',t:`Waiting for ${r.partner_name}`,cls:'wait'};return {k:'done',t:'See results 💞',cls:'done'}}
 async function pollGames(){try{const [gs]=await Promise.all([rpc('my_games'),pollBoards()]);S.games=gs||[];const n=S.games.filter(r=>gStatus(r).k==='turn').length+(S.boards||[]).filter(r=>bStatus(r).k==='turn').length;const b=$('#gbdg');if(b){b.style.display=n?'grid':'none';b.textContent=n>9?'9+':n}}catch(e){}}
 async function renderGames(v){
- v.innerHTML=`<div class="ghero"><small>MILAN GAMES</small><h2>Play, flirt & win 💘</h2><p>A game is the easiest way to break the ice.</p>
+ v.innerHTML=`<div class="ghero"><small>CRUSHY GAMES</small><h2>Play, flirt & win 💘</h2><p>A game is the easiest way to break the ice.</p>
    <div class="gstats" id="gstats"><span><b>–</b>wins</span><span><b>–</b>playing</span><span><b>–</b>your turn</span></div></div>
   <div id="gturn"></div>
   <div class="sec-h" style="margin-top:4px"><h2 style="font-size:17px">Board games</h2><span>2 players · live</span></div>
@@ -1871,7 +1874,7 @@ async function openPlus(why){
  await refreshStatus();
  const on=S.status.plus_active,pid=CFG.plus_product_id||'milan_plus_monthly';
  let until='';if(on){try{const r=await db.get('entitlements',`user_id=eq.${uid()}&select=plus_until`);if(r&&r[0]&&r[0].plus_until)until=new Date(r[0].plus_until).toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'})}catch(e){}}
- const el=sheet(`<div class="plushead"><small>MILAN PLUS</small><h3>${on?'You\'re a Plus member 🎉':why?esc(why):'Unlock unlimited chat'}</h3><div class="pr" id="pprice">${esc(CFG.plus_price_label||'₹39 / month').replace(/\/\s*month/,'<span>/ month</span>')}</div></div>
+ const el=sheet(`<div class="plushead"><small>CRUSHY PLUS</small><h3>${on?'You\'re a Plus member 🎉':why?esc(why):'Unlock unlimited chat'}</h3><div class="pr" id="pprice">${esc(CFG.plus_price_label||'₹39 / month').replace(/\/\s*month/,'<span>/ month</span>')}</div></div>
   <ul class="perks"><li>${I.check}Chat with anyone, no limits</li><li>${I.check}Message any profile straight from Discover</li><li>${I.check}Unlimited messages with all your matches</li><li>${I.check}See who likes you 💘</li><li>${I.check}5 Super Likes every day ⭐</li><li>${I.check}Plus badge on your profile</li></ul>
   ${on?`<div class="demo-note okn">${I.check}<span>Active${until?` · renews or ends on <b>${until}</b>`:''}</span></div>
    <button class="btn" data-x>Done</button><button class="wlink dark" id="pman">Manage or cancel on Google Play</button>`
@@ -1885,7 +1888,7 @@ async function openPlus(why){
  if(!on&&NATIVE.billing){native('products',()=>NB.billingProducts(pid),20000).then(r=>{const pr=(r.products||[]).find(z=>z.productId===pid);const pe=el.querySelector('#pprice');if(pr&&pr.price&&pe)pe.innerHTML=`${esc(pr.price)} <span>/ month</span>`})}
 }
 async function buyPlus(btn){
- if(!NATIVE.billing)return toast('Subscribing works in the Milan app installed from Google Play');
+ if(!NATIVE.billing)return toast('Subscribing works in the Crushy app installed from Google Play');
  const pid=CFG.plus_product_id||'milan_plus_monthly';
  busy(btn,true,'Opening Google Play…');
  await native('products',()=>NB.billingProducts(pid),20000);
@@ -1893,14 +1896,14 @@ async function buyPlus(btn){
  if(r.error){
   busy(btn,false);
   if(r.error==='already_owned'){await restorePurchases(true);if(S.status.plus_active){closeTop();renderTab()}return}
-  const msg={cancelled:'',product_not_found:'Milan Plus is not available yet. Please try again later.',unavailable:'Google Play is not available on this phone.',timeout:''}[r.error];
+  const msg={cancelled:'',product_not_found:'Crushy Plus is not available yet. Please try again later.',unavailable:'Google Play is not available on this phone.',timeout:''}[r.error];
   if(msg!=='')toast(msg||'Payment did not go through. Please try again.');
   return;
  }
  busy(btn,true,'Activating…');
  const ok=await handlePurchases(r.purchases||[],true);
  busy(btn,false);
- if(ok){closeTop();toast('Welcome to Milan Plus! 🎉');buzz([20,40,20]);renderTab()}
+ if(ok){closeTop();toast('Welcome to Crushy Plus! 🎉');buzz([20,40,20]);renderTab()}
 }
 async function handlePurchases(list,loud){
  let ok=false;
@@ -1917,11 +1920,11 @@ async function handlePurchases(list,loud){
  return ok;
 }
 async function restorePurchases(loud){
- if(!NATIVE.billing){if(loud)toast('Restore works in the Milan app from Google Play');return}
+ if(!NATIVE.billing){if(loud)toast('Restore works in the Crushy app from Google Play');return}
  const r=await native('restore',()=>NB.billingRestore(),30000);
  if(r.error){if(loud)toast('Could not reach Google Play');return}
  const ok=await handlePurchases(r.purchases||[],loud);
- if(loud)toast(ok?'Milan Plus restored ✓':'No active Milan Plus subscription found');
+ if(loud)toast(ok?'Crushy Plus restored ✓':'No active Crushy Plus subscription found');
 }
 function openWallet(){
  const el=sheet(`<h3>Coin wallet</h3>
@@ -1949,7 +1952,7 @@ async function renderProfile(v){
  <div class="stats"><div><b id="s_l">${sts.likes}</b><span>Likes given</span></div><div><b id="s_m">${sts.matches}</b><span>Matches</span></div><div><b id="s_s">${sts.seen}</b><span>Profiles seen</span></div></div>
  <div class="list">
   ${item('preview',I.eye,'#ffe8ef','#ff3d71','Preview my profile')}
-  ${item('plus',I.spark,'#ffe8ef','#ff3d71','Milan Plus',`<em>${S.status.plus_active?'Active':'Coming soon'}</em>`)}
+  ${item('plus',I.spark,'#ffe8ef','#ff3d71','Crushy Plus',`<em>${S.status.plus_active?'Active':'Coming soon'}</em>`)}
   ${item('wallet',I.coin,'#fff3dc','#d48806','Coin wallet',`<em>${S.status.coins} coins</em>`)}
   ${item('filters',I.sliders,'#efeaff','#7c5cff','Discovery filters')}
   ${item('tips',I.shield,'#e4f7ec','#12b76a','Safety tips')}
@@ -1959,7 +1962,7 @@ async function renderProfile(v){
   ${item('logout',I.logout,'#e8f1ff','#3b82f6','Log out',`<em>${esc(sess&&sess.user&&sess.user.email||'')}</em>`)}
   <button class="red" data-go="delete"><span class="tile" style="background:#ffe6ea;color:#e11d48">${I.trash}</span><span class="l">Delete account</span>${I.chev}</button>
  </div>
- <p class="foot">Milan · made with ❤ in India</p>`;
+ <p class="foot">Crushy · made with ❤ in India</p>`;
  const act={plus:()=>openPlus(),wallet:openWallet,edit:showEdit,preview:()=>openDetail({...m},false),filters:openFilters,tips:openTips,blocked:openBlocked,logout:()=>signOutFlow(false),delete:deleteAll};
  v.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>act[b.dataset.go]());
  try{const r=await rpc('my_stats');if(r&&r[0]){S.stats=r[0];const set=(id,x)=>{const e=$('#'+id);if(e)e.textContent=x};set('s_l',r[0].likes);set('s_m',r[0].matches);set('s_s',r[0].seen)}}catch(e){}

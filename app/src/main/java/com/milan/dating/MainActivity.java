@@ -11,6 +11,8 @@ import android.os.Handler;
 import android.os.Looper;
 import android.view.WindowInsets;
 import android.webkit.JavascriptInterface;
+import android.window.OnBackInvokedCallback;
+import android.window.OnBackInvokedDispatcher;
 import android.webkit.ValueCallback;
 import android.webkit.WebChromeClient;
 import android.webkit.WebSettings;
@@ -74,6 +76,12 @@ public class MainActivity extends Activity {
         root.addView(webView, new FrameLayout.LayoutParams(
                 FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT));
         setContentView(root);
+
+        // Android 13+ (aur Android 16 pe zaroori): naya back-button tarika
+        if (Build.VERSION.SDK_INT >= 33) {
+            OnBackInvokedCallback backCb = this::handleBack;
+            getOnBackInvokedDispatcher().registerOnBackInvokedCallback(OnBackInvokedDispatcher.PRIORITY_DEFAULT, backCb);
+        }
 
         // Android 15+ mein app poori screen (status bar + navigation bar ke neeche) tak jaata hai.
         // Isliye bahar wale layout ko padding dete hain, taaki app upar-neeche ki patti aur keyboard se bache.
@@ -362,9 +370,17 @@ public class MainActivity extends Activity {
     }
 
     // Back button: pehle app ke andar ki screen band ho, phir app se bahar
+    private void handleBack() {
+        webView.evaluateJavascript("(window.appBack && window.appBack()) ? 1 : 0", value -> {
+            if (!"1".equals(value)) moveTaskToBack(true);
+        });
+    }
+
+    // Purane Android (12 ya neeche) ke liye
     @Override
     @SuppressWarnings("deprecation")
     public void onBackPressed() {
+        if (Build.VERSION.SDK_INT >= 33) { handleBack(); return; }
         webView.evaluateJavascript("(window.appBack && window.appBack()) ? 1 : 0", value -> {
             if (!"1".equals(value)) MainActivity.super.onBackPressed();
         });

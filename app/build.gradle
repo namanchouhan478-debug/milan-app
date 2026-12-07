@@ -7,13 +7,13 @@ def buildNo = (System.getenv('GITHUB_RUN_NUMBER') ?: '1') as Integer
 
 android {
     namespace 'com.milan.dating'
-    compileSdk 35
+    compileSdk 36
 
     defaultConfig {
         // Play Store pe yahi ID hamesha ke liye rahegi
         applicationId 'com.namanchouhan.milan'
         minSdk 26
-        targetSdk 35
+        targetSdk 36
         versionCode buildNo
         versionName "1.0.${buildNo}"
     }
