@@ -9,7 +9,10 @@ import android.os.Bundle;
 import android.os.CancellationSignal;
 import android.os.Handler;
 import android.os.Looper;
+import android.view.View;
+import android.view.Window;
 import android.view.WindowInsets;
+import android.view.WindowInsetsController;
 import android.webkit.JavascriptInterface;
 import android.window.OnBackInvokedCallback;
 import android.window.OnBackInvokedDispatcher;
@@ -59,6 +62,7 @@ public class MainActivity extends Activity {
 
     private static final int PICK_PHOTO = 101;
     private WebView webView;
+    private FrameLayout rootView;
     private ValueCallback<Uri[]> photoCallback;
     private final Handler main = new Handler(Looper.getMainLooper());
     private final Executor mainExecutor = main::post;
@@ -70,9 +74,9 @@ public class MainActivity extends Activity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         webView = new WebView(this);
-        webView.setBackgroundColor(0xFFF7F2F5);
         FrameLayout root = new FrameLayout(this);
-        root.setBackgroundColor(0xFFF7F2F5);
+        rootView = root;
+        applyBars(true);   // Crushy ka default look dark hai; app khulte hi JS sahi theme bata deta hai
         root.addView(webView, new FrameLayout.LayoutParams(
                 FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT));
         setContentView(root);
@@ -319,7 +323,13 @@ public class MainActivity extends Activity {
     private class Bridge {
         @JavascriptInterface
         public boolean has(String feature) {
-            return "google".equals(feature) || "billing".equals(feature);
+            return "google".equals(feature) || "billing".equals(feature) || "theme".equals(feature);
+        }
+
+        // Dark / Light: upar-neeche ki patti (status bar, navigation bar) ka rang app se milao
+        @JavascriptInterface
+        public void setTheme(String mode) {
+            main.post(() -> applyBars(!"light".equals(mode)));
         }
 
         @JavascriptInterface
@@ -360,6 +370,32 @@ public class MainActivity extends Activity {
             }
             photoCallback.onReceiveValue(result);
             photoCallback = null;
+        }
+    }
+
+    @SuppressWarnings("deprecation")
+    private void applyBars(boolean dark) {
+        int bg = dark ? 0xFF0F0319 : 0xFFF7F2F5;
+        if (rootView != null) rootView.setBackgroundColor(bg);
+        if (webView != null) webView.setBackgroundColor(bg);
+        Window w = getWindow();
+        w.getDecorView().setBackgroundColor(bg);
+        if (Build.VERSION.SDK_INT < 35) {
+            w.setStatusBarColor(bg);
+            w.setNavigationBarColor(bg);
+        }
+        if (Build.VERSION.SDK_INT >= 30) {
+            WindowInsetsController c = w.getInsetsController();
+            if (c != null) {
+                int mask = WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS
+                        | WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS;
+                c.setSystemBarsAppearance(dark ? 0 : mask, mask);
+            }
+        } else {
+            View d = w.getDecorView();
+            int light = View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR | View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR;
+            int f = d.getSystemUiVisibility();
+            d.setSystemUiVisibility(dark ? (f & ~light) : (f | light));
         }
     }
 
