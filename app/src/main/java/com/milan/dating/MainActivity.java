@@ -114,6 +114,11 @@ public class MainActivity extends Activity {
                     try { startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(url))); } catch (Exception ignored) { }
                     return true;
                 }
+                // upi://, tel:, mailto: jaise links: sahi app me kholo (WebView inhe khud nahi khol sakta)
+                if (!url.startsWith("file:") && !url.startsWith("about:") && !url.startsWith("javascript:") && !url.startsWith("data:") && !url.startsWith("blob:")) {
+                    try { startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(url))); } catch (Exception ignored) { }
+                    return true;
+                }
                 return false;
             }
         });
@@ -350,6 +355,18 @@ public class MainActivity extends Activity {
         @JavascriptInterface
         public void billingRestore() {
             main.post(MainActivity.this::restore);
+        }
+
+        // UPI app kholo (Google Pay, PhonePe, Paytm...). Koi UPI app na ho to false.
+        @JavascriptInterface
+        public boolean openUpi(String url) {
+            if (url == null || !url.startsWith("upi://pay")) return false;
+            try {
+                startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(url)));
+                return true;
+            } catch (Exception e) {
+                return false;
+            }
         }
 
         @JavascriptInterface

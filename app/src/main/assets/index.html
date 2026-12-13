@@ -875,6 +875,32 @@ html.dk .authart{box-shadow:0 10px 30px rgba(255,61,154,.5)}
 .cquick{box-shadow:0 -1px 0 var(--line)}
 .cquick+.comp{box-shadow:none}
 .snl,.dab{max-width:400px;margin:0 auto}
+.upih{border-radius:26px;padding:20px 20px 18px;color:#fff;background:var(--grad);position:relative;overflow:hidden;margin-bottom:14px;box-shadow:0 14px 34px rgba(200,68,245,.3)}
+.upih::after{content:"";position:absolute;right:-50px;top:-60px;width:190px;height:190px;border-radius:50%;background:rgba(255,255,255,.16)}
+.upih small{font-size:11px;font-weight:850;letter-spacing:.14em;opacity:.92}
+.upiamt{font-size:68px;font-weight:900;line-height:1;letter-spacing:-.04em;margin:6px 0 8px}
+.upiamt span{font-size:.5em;vertical-align:.5em;margin-right:3px}
+.upih em{font-style:normal;display:inline-flex;align-items:center;gap:6px;padding:5px 12px;border-radius:99px;background:rgba(255,255,255,.2);font-size:12.5px;font-weight:700;position:relative;z-index:1}
+.upih em .ic{width:14px;height:14px}
+.upito{display:flex;align-items:center;gap:10px;padding:12px 14px;border-radius:18px;border:1.5px solid var(--line);margin-bottom:12px}
+.upito .t{flex:1;min-width:0}.upito small{display:block;font-size:12px;color:var(--mut);font-weight:650}
+.upito b{display:block;font-size:16px;font-weight:850}.upito span{display:block;font-size:13px;color:var(--mut);overflow-wrap:anywhere}
+.upito .btn{flex:none;width:auto}
+a.btn{text-decoration:none}
+.upiapps{display:flex;flex-wrap:wrap;justify-content:center;gap:7px;margin:12px 0 4px}
+.upiapps span{padding:5px 12px;border-radius:99px;border:1px solid var(--line);font-size:12.5px;font-weight:700;color:var(--mut)}
+.upistep{margin-top:14px;padding-top:14px;border-top:1px solid var(--line)}
+.upistep>b{font-size:15.5px;font-weight:850}.upistep p{font-size:13.5px;color:var(--mut);margin:2px 0 10px;line-height:1.45}
+.upistep .inp{margin-bottom:10px;letter-spacing:.06em;font-weight:700}
+.upistep .err{margin:-4px 0 10px}
+.apc{background:var(--sf);border-radius:20px;padding:14px;margin-bottom:10px;box-shadow:var(--sh2)}
+.apc .t b{display:block;font-size:16px;font-weight:850}.apc .t small{display:block;font-size:12.5px;color:var(--mut);overflow-wrap:anywhere}
+.apc .utr{display:inline-block;margin:8px 0 4px;padding:6px 12px;border-radius:12px;background:var(--bg);font-weight:850;font-size:15px;letter-spacing:.05em;user-select:all;-webkit-user-select:all}
+.apc .row{margin-top:10px}
+.apc.rejected{opacity:.65}
+html.dk .apc{box-shadow:inset 0 0 0 1px var(--gb),var(--sh2)}
+html.dk .apc .utr{background:rgba(255,255,255,.08)}
+html.dk .upito{border-color:var(--gb)}
 html.dk .snl{background:#2a1546;border-color:rgba(255,255,255,.92);box-shadow:0 18px 40px rgba(0,0,0,.6),0 0 44px rgba(200,68,245,.28)}
 html.dk .sq{background:#2a1546;color:#9a85b6}
 html.dk .sq.a{background:#351b5c}
@@ -1301,7 +1327,7 @@ function showMain(){
   <button data-tab="matches">${I.heartO}Matches</button>
   <button data-tab="games">${I.game}Games<span class="bdg" id="gbdg"></span></button>
   <button data-tab="chats">${I.chat}Chats<span class="bdg" id="ubdg"></span></button>
-  <button data-tab="profile">${I.user}Profile</button>
+  <button data-tab="profile">${I.user}Profile<span class="bdg" id="pbdg"></span></button>
  </nav>`;
  app.querySelectorAll('nav.bn button').forEach(b=>b.onclick=()=>setTab(b.dataset.tab));
  $('[data-go=filters]').onclick=openFilters;$('[data-go=wallet]').onclick=openWallet;
@@ -1310,7 +1336,8 @@ function showMain(){
  if(NATIVE.billing&&!S.restored){S.restored=true;restorePurchases(false)}
  pollGames();
  ping();rtUser();
- clearInterval(bgTimer);let bt=0;bgTimer=setInterval(()=>{if(!document.hidden){bt++;pollChats();pollGames();if(bt%2===0)ping()}},30000);
+ S.admin=false;S.adminN=0;rpc('is_admin').then(r=>{S.admin=r===true;if(S.admin)pollAdmin().then(()=>{if(tab==='profile'&&!overlays.length)renderTab()})}).catch(()=>{});
+ clearInterval(bgTimer);let bt=0;bgTimer=setInterval(()=>{if(!document.hidden){bt++;pollChats();pollGames();if(bt%2===0){ping();pollAdmin()}}},30000);
 }
 function setTab(t){tab=t;app.querySelectorAll('nav.bn button').forEach(b=>b.classList.toggle('on',b.dataset.tab===t));renderTab()}
 function renderTab(){
@@ -1366,6 +1393,7 @@ function rtUser(){
  if(rtUserOff)rtUserOff();
  rtUserOff=rtOn('u:'+uid(),async(ev,p)=>{
   if(ev==='msg'){await pollChats();if(tab==='chats'&&!overlays.length)renderTab();return}
+  if(ev==='plus'){const was=S.status.plus_active;await refreshStatus();if(!was&&S.status.plus_active){toast('Crushy Plus is active! 🎉');buzz([20,40,20]);snd('win');confetti(app)}if(!overlays.length)renderTab();return}
   if(ev==='invite'&&p&&p.gid){
    await pollGames();
    const r=p.k==='b'?(S.boards||[]).find(x=>x.id===p.gid):(S.games||[]).find(x=>x.id===p.gid);
@@ -2297,11 +2325,20 @@ function videoSoon(p){
 async function openPlus(why){
  await refreshStatus();
  const on=S.status.plus_active,pid=CFG.plus_product_id||'milan_plus_monthly';
+ if(CFG.upi_enabled===undefined)await loadConfig();
+ const upi=upiOn();let ups=null;
+ if(upi){try{const r=await rpc('upi_status');ups=r&&r[0]}catch(e){}}
+ const pend=ups&&ups.status==='pending',tail=ups?esc(String(ups.utr).slice(-4)):'';
+ const upiNote=!ups||ups.status==='approved'?'':pend?`<div class="demo-note">${I.clock}<span><b>Payment under review.</b> UTR ending ${tail}. Plus turns on as soon as it is checked.</span></div>`:`<div class="demo-note">${I.info}<span><b>Last payment was not verified.</b> UTR ending ${tail} could not be found. Check the ID and submit again.</span></div>`;
  let until='';if(on){try{const r=await db.get('entitlements',`user_id=eq.${uid()}&select=plus_until`);if(r&&r[0]&&r[0].plus_until)until=new Date(r[0].plus_until).toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'})}catch(e){}}
  const el=sheet(`<div class="plushead"><small>CRUSHY PLUS</small><h3>${on?'You\'re a Plus member 🎉':why?esc(why):'Unlock unlimited chat'}</h3><div class="pr" id="pprice">${esc(CFG.plus_price_label||'₹39 / month').replace(/\/\s*month/,'<span>/ month</span>')}</div></div>
   <ul class="perks"><li>${I.check}Chat with anyone, no limits</li><li>${I.check}Message any profile straight from Discover</li><li>${I.check}Unlimited messages with all your matches</li><li>${I.check}See who likes you 💘</li><li>${I.check}5 Super Likes every day ⭐</li><li>${I.check}Plus badge on your profile</li></ul>
-  ${on?`<div class="demo-note okn">${I.check}<span>Active${until?` · renews or ends on <b>${until}</b>`:''}</span></div>
-   <button class="btn" data-x>Done</button><button class="wlink dark" id="pman">Manage or cancel on Google Play</button>`
+  ${on?`<div class="demo-note okn">${I.check}<span>Active${until?(upi&&!NATIVE.billing?` until <b>${until}</b>`:` · renews or ends on <b>${until}</b>`):''}</span></div>
+   ${upi?upiNote+`<button class="btn ghost" id="pupi" style="margin-bottom:10px">Add 30 more days with UPI</button>`:''}
+   <button class="btn" data-x>Done</button>${!upi||NATIVE.billing?'<button class="wlink dark" id="pman">Manage or cancel on Google Play</button>':''}`
+  :upi?`${upiNote}<button class="btn${pend?' ghost':''}" id="pupi">${pend?'Submit a different UTR':`⚡ Pay ₹${PLUS_PRICE} with UPI`}</button>
+   <p class="fine">One payment gives 30 days of Plus. No auto-renewal. Plus turns on after your payment is checked.</p>
+   ${NATIVE.billing?'<button class="wlink dark" id="pbuy">Or subscribe with Google Play</button>':''}`
   :`<button class="btn" id="pbuy">${I.spark} Subscribe</button>
    <p class="fine">Paid through Google Play. Renews every month. Cancel anytime in Play Store → Subscriptions.</p>
    <button class="wlink dark" id="prest">Restore purchase</button>`}`);
@@ -2309,7 +2346,81 @@ async function openPlus(why){
  const man=el.querySelector('#pman');if(man)man.onclick=()=>{const u=`https://play.google.com/store/account/subscriptions?sku=${encodeURIComponent(pid)}&package=com.namanchouhan.milan`;if(NB&&NB.openUrl)NB.openUrl(u);else window.open(u,'_blank')};
  const rs=el.querySelector('#prest');if(rs)rs.onclick=async()=>{busy(rs,true,'Checking…');await restorePurchases(true);busy(rs,false);if(S.status.plus_active){closeTop();renderTab()}};
  const buy=el.querySelector('#pbuy');if(buy)buy.onclick=()=>buyPlus(buy);
+ const pu=el.querySelector('#pupi');if(pu)pu.onclick=()=>{closeTop();openUpi()};
  if(!on&&NATIVE.billing){native('products',()=>NB.billingProducts(pid),20000).then(r=>{const pr=(r.products||[]).find(z=>z.productId===pid);const pe=el.querySelector('#pprice');if(pr&&pr.price&&pe)pe.innerHTML=`${esc(pr.price)} <span>/ month</span>`})}
+}
+/* ---------------- UPI payment (haath se verify hota hai) ----------------
+   UPI link se koi "payment ho gaya" ka signal app ko nahi milta. Isliye user UTR daalta hai
+   aur admin apni UPI app me dekh ke approve karta hai. On/off: app_config.upi_enabled */
+function upiOn(){return CFG.upi_enabled==='1'&&!!CFG.upi_id}
+function upiLink(){
+ const nm=((S.me&&S.me.name)||'').replace(/[^A-Za-z0-9 ]/g,'').slice(0,20).trim();
+ const q=new URLSearchParams({pa:CFG.upi_id,pn:CFG.upi_name||'Crushy',am:PLUS_PRICE.toFixed(2),cu:'INR',tn:('Crushy Plus '+nm).trim()});
+ return 'upi://pay?'+q.toString().replace(/\+/g,'%20');
+}
+async function copyText(t){
+ try{await navigator.clipboard.writeText(t);return true}catch(e){}
+ try{const a=document.createElement('textarea');a.value=t;a.style.cssText='position:fixed;opacity:0';document.body.appendChild(a);a.select();const ok=document.execCommand('copy');a.remove();return ok}catch(e){return false}
+}
+function openUpi(){
+ const el=sheet(`<div class="upih"><small>CRUSHY PLUS · 30 DAYS</small><div class="upiamt"><span>₹</span>${PLUS_PRICE}</div><em>${I.lock} Fixed amount</em></div>
+  <div class="upito"><div class="t"><small>Paying to</small><b>${esc(CFG.upi_name||'Crushy')}</b><span id="upiid">${esc(CFG.upi_id)}</span></div><button class="btn sm ghost" id="upicp">Copy ID</button></div>
+  <a class="btn" id="upigo" href="${esc(upiLink())}">Pay ₹${PLUS_PRICE} with UPI →</a>
+  <div class="upiapps"><span>Google Pay</span><span>PhonePe</span><span>Paytm</span><span>BHIM</span></div>
+  <div class="upistep"><b>After you pay</b><p>Enter the UPI transaction ID (UTR) from your payment app. It is usually a 12-digit number.</p>
+   <input class="inp" id="utr" inputmode="numeric" maxlength="24" placeholder="e.g. 412345678901" autocomplete="off">
+   <p class="err" id="utrerr" hidden></p>
+   <button class="btn" id="utrgo">I've paid · Submit UTR</button></div>
+  <p class="fine">Plus turns on after your payment is checked, usually within a few hours. Wrong or already used UTRs are rejected.</p>`);
+ el.querySelector('#upigo').onclick=e=>{
+  e.preventDefault();const u=upiLink();buzz(10);
+  if(NB&&NB.openUpi){if(!NB.openUpi(u))toast('No UPI app found on this phone. Copy the UPI ID and pay from any UPI app.')}
+  else if(NB&&NB.openUrl)NB.openUrl(u);
+  else toast('Open Crushy on your phone to pay with a UPI app, or copy the UPI ID.');
+ };
+ el.querySelector('#upicp').onclick=async()=>{toast(await copyText(CFG.upi_id)?'UPI ID copied':'Could not copy. Please type the ID.')};
+ el.querySelector('#utrgo').onclick=async e=>{
+  const b=e.currentTarget,er=el.querySelector('#utrerr'),v=el.querySelector('#utr').value.replace(/[^0-9A-Za-z]/g,'');
+  const fail=m=>{er.hidden=false;er.textContent=m};
+  if(!/^[0-9A-Za-z]{10,22}$/.test(v))return fail('Enter the full UTR / transaction ID (10 to 22 letters or digits).');
+  er.hidden=true;busy(b,true,'Submitting…');
+  try{
+   await rpc('upi_submit',{p_utr:v});
+   closeTop();buzz([20,40,20]);
+   const ok=sheet(`<div class="empty" style="padding:8px 0 4px"><div class="eart">${I.check}</div><h3>Payment submitted</h3><p>We are checking UTR ending <b>${esc(v.slice(-4))}</b>. Crushy Plus turns on as soon as it is confirmed, usually within a few hours.</p></div><button class="btn" data-x>Done</button>`);
+   ok.querySelector('[data-x]').onclick=()=>closeTop();
+  }catch(ex){
+   busy(b,false);const m=ex.message||'';
+   fail(/UTR_USED/.test(m)?'This UTR has already been submitted.':/TOO_MANY/.test(m)?'You have submitted several payments already. Please wait for them to be checked.':/BAD_UTR/.test(m)?'That does not look like a valid UTR.':/UPI_OFF|upi_submit|Could not find|404/i.test(m)?'UPI payments are not switched on right now.':friendly(ex));
+  }
+ };
+}
+/* ---------------- admin: UPI payments approve / reject ---------------- */
+function pollAdmin(){
+ if(!S.admin)return Promise.resolve();
+ return rpc('upi_admin_count').then(n=>{S.adminN=n|0;const b=$('#pbdg');if(b){b.style.display=S.adminN?'grid':'none';b.textContent=S.adminN>9?'9+':S.adminN}}).catch(()=>{});
+}
+function openAdminPay(){
+ const el=pushOv(h(`<div class="screen"><div class="ch"><button class="ib" data-a="back" aria-label="Back">${I.back}</button><div class="who"><div class="t"><b>UPI payments</b><small style="color:var(--mut)">Only you can see this screen</small></div></div></div><div class="gbody" id="apbody">${loading('Loading payments…')}</div></div>`),
+  ()=>{pollAdmin().then(()=>{if(tab==='profile')renderTab()})});
+ el.querySelector('[data-a=back]').onclick=()=>closeTop();
+ const box=el.querySelector('#apbody'),when=t=>new Date(t).toLocaleString('en-IN',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
+ const card=(r,act)=>`<div class="apc ${r.status}"><div class="t"><b>${esc(r.name||'No profile')}</b><small>${esc(r.email||'')}</small><span class="utr">UTR ${esc(r.utr)}</span><small>₹${r.amount} · ${when(r.created_at)}${act?'':` · <b>${r.status==='approved'?'Approved ✓':'Rejected ✕'}</b>`}</small></div>${act?`<div class="row"><button class="btn ghost sm" data-no="${r.id}">Reject</button><button class="btn sm" data-ok="${r.id}">Approve</button></div>`:''}</div>`;
+ const load=async()=>{
+  let rows;try{rows=await rpc('upi_admin_list')||[]}catch(e){box.innerHTML=`<p class="hint">${esc(friendly(e))}</p>`;return}
+  const pend=rows.filter(r=>r.status==='pending'),done=rows.filter(r=>r.status!=='pending').slice(0,15);
+  box.innerHTML=`<div class="demo-note">${I.shield}<span><b>Check before you approve.</b> Open your UPI app or bank statement and find ₹${PLUS_PRICE} with the same UTR. A screenshot can be fake, the UTR in your own app cannot.</span></div>
+   <div class="sec-h" style="margin:4px 0 10px;padding:0"><h2 style="font-size:17px">To check</h2><span>${pend.length}</span></div>
+   ${pend.length?pend.map(r=>card(r,true)).join(''):'<p class="hint" style="margin:6px 0 18px">No payments waiting. 🎉</p>'}
+   ${done.length?`<div class="sec-h" style="margin:18px 0 10px;padding:0"><h2 style="font-size:17px">Recent</h2></div>${done.map(r=>card(r,false)).join('')}`:''}`;
+  box.querySelectorAll('[data-ok],[data-no]').forEach(b=>b.onclick=async()=>{
+   const ok=b.dataset.ok!==undefined,id=ok?b.dataset.ok:b.dataset.no,r=rows.find(x=>x.id===id);
+   busy(b,true);
+   try{await rpc('upi_admin_decide',{p_id:id,p_ok:ok});if(r)rtPush('u:'+r.user_id,'plus');toast(ok?`Approved. ${r&&r.name||'User'} now has Plus for 30 days.`:'Rejected.');await load()}
+   catch(e){busy(b,false);toast(/ALREADY_DECIDED/.test(e.message)?'Already decided':friendly(e));load()}
+  });
+ };
+ load();
 }
 async function buyPlus(btn){
  if(!NATIVE.billing)return toast('Subscribing works in the Crushy app installed from Google Play');
@@ -2376,9 +2487,10 @@ async function renderProfile(v){
  <div class="stats"><div><b id="s_l">${sts.likes}</b><span>Likes given</span></div><div><b id="s_m">${sts.matches}</b><span>Matches</span></div><div><b id="s_s">${sts.seen}</b><span>Profiles seen</span></div></div>
  <div class="list">
   ${item('preview',I.eye,'#ffe8ef','#ff3d71','Preview my profile')}
-  ${item('plus',I.spark,'#ffe8ef','#ff3d71','Crushy Plus',`<em>${S.status.plus_active?'Active':'Coming soon'}</em>`)}
+  ${item('plus',I.spark,'#ffe8ef','#ff3d71','Crushy Plus',`<em>${S.status.plus_active?'Active':upiOn()?'₹'+PLUS_PRICE+' · 30 days':'Coming soon'}</em>`)}
   ${item('wallet',I.coin,'#fff3dc','#d48806','Coin wallet',`<em>${S.status.coins} coins</em>`)}
   ${item('filters',I.sliders,'#efeaff','#7c5cff','Discovery filters')}
+  ${S.admin?item('adminpay',I.shield,'#e4f7ec','#12b76a','UPI payments',`<em>${S.adminN?S.adminN+' to check':'All done'}</em>`):''}
   ${item('theme',I.moon,'#efeaff','#7c5cff','Dark mode',`<em>${isDark()?'On':'Off'}</em>`)}
   ${item('tips',I.shield,'#e4f7ec','#12b76a','Safety tips')}
   ${item('blocked',I.ban,'#fff3dc','#d48806','Blocked users')}
@@ -2388,7 +2500,7 @@ async function renderProfile(v){
   <button class="red" data-go="delete"><span class="tile" style="background:#ffe6ea;color:#e11d48">${I.trash}</span><span class="l">Delete account</span>${I.chev}</button>
  </div>
  <p class="foot">Crushy · made with ❤ in India</p>`;
- const act={plus:()=>openPlus(),wallet:openWallet,edit:showEdit,preview:()=>openDetail({...m},false),filters:openFilters,theme:()=>{applyTheme(!isDark(),true);renderTab()},tips:openTips,blocked:openBlocked,logout:()=>signOutFlow(false),delete:deleteAll};
+ const act={plus:()=>openPlus(),wallet:openWallet,edit:showEdit,preview:()=>openDetail({...m},false),filters:openFilters,adminpay:openAdminPay,theme:()=>{applyTheme(!isDark(),true);renderTab()},tips:openTips,blocked:openBlocked,logout:()=>signOutFlow(false),delete:deleteAll};
  v.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>act[b.dataset.go]());
  try{const r=await rpc('my_stats');if(r&&r[0]){S.stats=r[0];const set=(id,x)=>{const e=$('#'+id);if(e)e.textContent=x};set('s_l',r[0].likes);set('s_m',r[0].matches);set('s_s',r[0].seen)}}catch(e){}
 }
